@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: SmartPrep AI Stage 4 API
-  version: 0.4.0
+  title: SmartPrep AI Stage 5 API
+  version: 0.5.0
   description: Local account, profile and service endpoints. Unsafe account requests require the configured browser Origin.
 servers:
-  - url: http://127.0.0.1:8082
+  - url: http://127.0.0.1:8083
 paths:
   /api/v1/health/live:
     get:
@@ -20,7 +20,7 @@ paths:
                 properties:
                   status: {const: ok}
                   service: {const: smartprep-api}
-                  stage: {const: 4}
+                  stage: {const: 5}
   /api/v1/health/ready:
     get:
       operationId: readiness
@@ -47,7 +47,7 @@ paths:
                 type: object
                 required: [stage, budget, features]
                 properties:
-                  stage: {const: 4}
+                  stage: {const: 5}
                   budget: {const: local-first}
                   features:
                     type: object
@@ -269,6 +269,58 @@ paths:
         '200': {description: Saved setup with a baseline ready to take.}
         '409': {description: Assessment changed.}
         default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/curriculum:
+    get:
+      operationId: curriculumTracks
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Available language tracks and the student's initial selection.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/curriculum/{language}:
+    parameters:
+      - {name: language, in: path, required: true, schema: {enum: [python, cpp, java]}}
+    get:
+      operationId: curriculumTrack
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Ordered lesson summaries and personal course progress.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/curriculum/{language}/{lesson_id}:
+    parameters:
+      - {name: language, in: path, required: true, schema: {enum: [python, cpp, java]}}
+      - {name: lesson_id, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: curriculumLesson
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Lesson text and examples with practice material and quiz questions.}
+        '409': {description: Prerequisite has yet to be completed.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/curriculum/{language}/{lesson_id}/quiz:
+    parameters:
+      - {name: language, in: path, required: true, schema: {enum: [python, cpp, java]}}
+      - {name: lesson_id, in: path, required: true, schema: {type: string}}
+    post:
+      operationId: scoreCurriculumQuiz
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [content_version, answers]
+              properties:
+                content_version: {type: string}
+                answers:
+                  type: object
+                  description: Zero-based choice index for each question returned by the lesson.
+                  additionalProperties: {type: integer, minimum: 0}
+      responses:
+        '200': {description: Scored quiz and persisted completion or best score.}
+        '409': {description: Prerequisite incomplete or lesson version changed.}
+        default: {$ref: '#/components/responses/AccountError'}
 components:
   requestBodies:
     Credentials:
@@ -290,7 +342,7 @@ components:
     sessionCookie:
       type: apiKey
       in: cookie
-      name: smartprep_stage4_session
+      name: smartprep_stage5_session
   schemas:
     Readiness:
       type: object

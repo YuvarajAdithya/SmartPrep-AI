@@ -50,13 +50,16 @@ def main():
 
     app = create_app({"DATABASE_URL": ""})
     routes = {
-        (rule.rule, method.lower())
+        (rule.rule.replace("<", "{").replace(">", "}"), method.lower())
         for rule in app.url_map.iter_rules()
         if rule.rule.startswith("/api/v1/")
         for method in rule.methods - {"HEAD", "OPTIONS"}
     }
     assert routes == {
-        (path, method) for path, operations in spec["paths"].items() for method in operations
+        (path, method)
+        for path, operations in spec["paths"].items()
+        for method in operations
+        if method != "parameters"
     }
     assert spec["openapi"] == "3.1.0"
     validate(spec)

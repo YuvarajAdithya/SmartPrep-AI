@@ -1,5 +1,61 @@
 @import "tailwindcss";
 
+.course-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.course-layout {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.module-list {
+  display: grid;
+  gap: 1rem;
+}
+.module-list li {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.75rem;
+}
+.module-list button {
+  margin-top: 0;
+  text-align: left;
+}
+.module-list button[aria-current] {
+  background: var(--tint);
+}
+.module-list button:disabled {
+  cursor: default;
+}
+.module-list p {
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+.lesson-flow h3 {
+  margin-top: 1rem;
+  font-weight: 650;
+}
+.lesson-code {
+  overflow-x: auto;
+  background: var(--tint);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  margin: 0.75rem 0;
+}
+.quiz-feedback {
+  margin-top: 1rem;
+}
+.quiz-feedback ul {
+  list-style: disc inside;
+}
+@media (min-width: 54rem) {
+  .course-layout {
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+  }
+}
+
 .assessment-flow {
   max-width: 52rem;
 }

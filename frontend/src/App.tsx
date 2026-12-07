@@ -3,6 +3,7 @@ import { stages } from "./roadmap";
 import { Panel, ServicePanel, ThemePicker } from "./components";
 import { Account, AdminAccess } from "./Account";
 import Onboarding from "./Onboarding";
+import Curriculum from "./Curriculum";
 
 function Roadmap() {
   return (
@@ -10,11 +11,11 @@ function Roadmap() {
       <h2>Project roadmap</h2>
       <ol>
         {stages.map((name, i) => (
-          <li key={name} aria-current={i === 3 ? "step" : undefined}>
+          <li key={name} aria-current={i === 4 ? "step" : undefined}>
             <span className="index">{String(i + 1).padStart(2, "0")}</span>
             <span>{name}</span>
             <small>
-              {i < 3 ? "Verified" : i === 3 ? "Under review" : "Planned"}
+              {i < 4 ? "Verified" : i === 4 ? "Under review" : "Planned"}
             </small>
           </li>
         ))}
@@ -42,6 +43,9 @@ function StudentWorkspace() {
             Explore the 15-stage plan <span aria-hidden="true">↓</span>
           </a>
           <a href="#account">Open your account</a>
+          <a className="action" href="#fundamentals">
+            Browse fundamentals
+          </a>
           <a className="action" href="#onboarding">
             Start learning setup
           </a>
@@ -74,6 +78,7 @@ function readView() {
   if (hash === "#admin") return "admin";
   if (hash === "#account") return "account";
   if (hash === "#onboarding") return "onboarding";
+  if (hash === "#fundamentals") return "fundamentals";
   if (["", "#student", "#main", "#foundation", "#roadmap"].includes(hash))
     return "student";
   return "missing";
@@ -98,7 +103,9 @@ export default function App() {
             ? "Account"
             : view === "onboarding"
               ? "Learning setup"
-              : "Page unavailable") + " · SmartPrep AI";
+              : view === "fundamentals"
+                ? "Programming fundamentals"
+                : "Page unavailable") + " · SmartPrep AI";
     if (window.location.hash === "#roadmap")
       document.getElementById("roadmap")?.scrollIntoView();
     else if (window.location.hash) main.current?.focus();
@@ -152,6 +159,8 @@ export default function App() {
           <Account />
         ) : view === "onboarding" ? (
           <Onboarding />
+        ) : view === "fundamentals" ? (
+          <Curriculum />
         ) : (
           <Panel title="Workspace unavailable">
             <h1>Page not found</h1>

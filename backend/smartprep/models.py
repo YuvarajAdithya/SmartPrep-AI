@@ -162,6 +162,22 @@ class StudentOnboarding(Base):
     result: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
 
 
+class CurriculumProgress(Base):
+    __tablename__ = "curriculum_progress"
+    __table_args__ = (
+        CheckConstraint("language IN ('python','cpp','java')", name="ck_curriculum_language"),
+        CheckConstraint("best_correct >= 0", name="ck_curriculum_score"),
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    language: Mapped[str] = mapped_column(String(12), primary_key=True)
+    lesson_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    content_version: Mapped[str] = mapped_column(String(24), primary_key=True)
+    best_correct: Mapped[int] = mapped_column(Integer)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
 class LearningEvent(Base):
     __tablename__ = "learning_events"
     __table_args__ = (

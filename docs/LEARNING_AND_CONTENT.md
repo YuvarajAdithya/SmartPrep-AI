@@ -10,6 +10,10 @@ Every approved problem records source URL, author/attribution, topic, difficulty
 
 Publication gate: draft → provenance/rights review → statement/reference/test verification → approved immutable version. AI-generated practice always retains its `ai_practice` identity and validation provenance. It must never appear as an established industry question.
 
+## Programming fundamentals (Stage 5)
+
+The Python, C++ and Java tracks use original, versioned lessons in the application. Course quiz progress is stored separately from baseline evidence and from later judge verdicts. The first-party curriculum has no dependency on the external DSA source catalog.
+
 ## Learning Intelligence Engine (Stage 10)
 
 Flow: consent → attributable event → deduplicated evidence → skill estimate with uncertainty → explainable recommendation → new independent assessment → revised estimate.

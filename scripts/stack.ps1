@@ -45,4 +45,4 @@ if (Get-Command docker -ErrorAction SilentlyContinue) {
     }
 }
 if ($stackExit -ne 0) { throw "SmartPrep $Action failed with exit code $stackExit" }
-if ($Action -eq 'start') { Write-Output 'SmartPrep: http://127.0.0.1:8082' }
+if ($Action -eq 'start') { Write-Output 'SmartPrep: http://127.0.0.1:8083' }

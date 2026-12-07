@@ -1,4 +1,4 @@
-name: smartprep-stage4
+name: smartprep-stage5
 x-api-env: &api-env
   DATABASE_URL: mysql+pymysql://smartprep_runtime:${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}@mysql:3306/${MYSQL_DATABASE:-smartprep}?charset=utf8mb4
   REDIS_URL: redis://redis:6379/0
@@ -63,12 +63,12 @@ services:
     <<: *api
     environment:
       <<: *api-env
-      SMARTPREP_ORIGIN: http://127.0.0.1:8082
+      SMARTPREP_ORIGIN: http://127.0.0.1:8083
       SMARTPREP_LOCAL_HTTP: '1'
       SMARTPREP_GITHUB_ID: ${SMARTPREP_GITHUB_ID:-}
       SMARTPREP_GITHUB_SECRET: ${SMARTPREP_GITHUB_SECRET:-}
     networks: [frontend, data]
-    ports: ['127.0.0.1:5002:5000']
+    ports: ['127.0.0.1:5003:5000']
     depends_on:
       migrate: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
@@ -85,7 +85,7 @@ services:
       redis: {condition: service_healthy}
   web:
     build: ./frontend
-    ports: ['127.0.0.1:8082:8080']
+    ports: ['127.0.0.1:8083:8080']
     networks: [frontend]
     read_only: true
     tmpfs: ['/tmp:rw,noexec,nosuid,size=32m']

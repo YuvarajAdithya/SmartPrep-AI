@@ -278,7 +278,10 @@ export function Account() {
         <div className="columns grid gap-5">
           <Panel title="Your profile">
             {profile.user.role === "student" && (
-              <a href="#onboarding">Continue to learning setup</a>
+              <div className="account-actions">
+                <a href="#onboarding">Continue to learning setup</a>
+                <a href="#fundamentals">Open programming fundamentals</a>
+              </div>
             )}
             <p>
               {profile.user.email} · {profile.user.role}
@@ -327,8 +330,9 @@ export function Account() {
             <a href="/api/v1/auth/export">Download account data</a>
             <div className="account-form">
               <p>
-                Reset removes your learning setup, baseline result, learning
-                events and skill estimates. It also turns off personalization.
+                Reset removes your learning setup, baseline result, course
+                progress, learning events and skill estimates. It also turns off
+                personalization.
               </p>
               <button
                 disabled={pending}

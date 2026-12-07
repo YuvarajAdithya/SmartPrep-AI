@@ -202,6 +202,9 @@ function Results({ state, result }: { state: State; result: Baseline }) {
           <h3>{state.recommendation.title}</h3>
           <p>{state.recommendation.activity}</p>
           <p>{state.recommendation.reason}</p>
+          <p>
+            <a href="#fundamentals">Open programming fundamentals</a>
+          </p>
           {!state.personalized_analysis && (
             <p>
               <a href="#account">Manage personalization in Account</a>

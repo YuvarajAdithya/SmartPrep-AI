@@ -20,6 +20,7 @@ from .auth import (
     revoke_sessions,
 )
 from .models import (
+    CurriculumProgress,
     LearningConsent,
     LearningEvent,
     SkillEstimate,
@@ -218,6 +219,7 @@ def export_data():
         learning_events=owned_rows(LearningEvent),
         skill_estimates=owned_rows(SkillEstimate),
         baseline_assessment=next(iter(owned_rows(StudentOnboarding)), None),
+        curriculum_progress=owned_rows(CurriculumProgress),
         submissions=owned_rows(Submission),
     )
     response.headers["Content-Disposition"] = 'attachment; filename="smartprep-account.json"'
@@ -235,7 +237,7 @@ def owned_rows(model):
 @auth.post("/reset-learning")
 @require_session()
 def reset_learning():
-    for model in (LearningEvent, SkillEstimate, StudentOnboarding):
+    for model in (LearningEvent, SkillEstimate, StudentOnboarding, CurriculumProgress):
         g.db.execute(delete(model).where(model.user_id == g.account.id))
     consent = g.db.get(LearningConsent, g.account.id)
     if consent:
