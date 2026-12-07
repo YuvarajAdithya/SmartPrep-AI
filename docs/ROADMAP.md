@@ -1,6 +1,6 @@
 # Agreed 15-stage scope
 
-This preserves the recovered roadmap. Stage 1 establishes boundaries; it does not silently implement or mark later product features complete. Each stage follows **build → test → fix → review → explicit user approval → authorized GitHub action**. There is no approval yet.
+This preserves the recovered roadmap. Stage 1 passed local technical review and the user authorized starting Stage 2 locally. Stage 2 is ready for review. GitHub publication requires separate explicit approval.
 
 | Stage | Scope | Acceptance outcome |
 |---|---|---|
@@ -22,7 +22,7 @@ This preserves the recovered roadmap. Stage 1 establishes boundaries; it does no
 
 Checkpoints: A = Stages 1–6, working learning platform; B = 7–8, working coding platform; C = 9–12, intelligent learning platform; D = 13–15, complete local application.
 
-## Stage 1 review gate
+## Stage 1 review gate (historical delivery snapshot)
 
 - [x] Requirements and module ownership documented.
 - [x] Real React shell and Flask API; honest readiness failure without infrastructure.

@@ -1,4 +1,12 @@
-# SmartPrep AI — Stage 1 review candidate
+# SmartPrep AI — Stage 2 frontend review
+
+Open the [student learning desk](http://127.0.0.1:5174/#student) or the [admin overview](http://127.0.0.1:5174/#admin) on the review machine. Use the theme selector to follow the system setting or save a light or dark preference in this browser. Both views show the real API, database and queue status. The admin layout exposes public health information only. Account and role enforcement belong to Stage 3.
+
+To restart the Stage 2 preview, keep the existing local API running on port 5000. From the Stage 2 frontend directory run `npm ci`, `npm run build` and `npm run preview -- --port 5174 --strictPort`. Vite proxies same-origin API requests to the local service. The reviewed Stage 1 stack continues to own port 8080 and its data volumes. The Compose files below describe that foundation and use its project name.
+
+The [Stage 2 review](docs/STAGE2.md) covers routes, components and verification. Historical Stage 1 results below describe the baseline.
+
+## Stage 1 foundation
 
 A ₹0 paid-service, local-first foundation for an adaptive coding tutor, verified DSA practice, and interview preparation. **Stage 1 implementation and local technical acceptance are complete; user approval is pending.** See the dated verification report for exact results and the disclosed vendor-unfixed Medium/Low advisories. No Git commit, push, merge, deployment, or GitHub workflow run is authorized or performed.
 

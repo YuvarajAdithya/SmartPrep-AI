@@ -1,167 +1,150 @@
-import { useEffect, useState } from "react";
-import { loadHealth, type Health } from "./api";
+import { useEffect, useRef, useState } from "react";
 import { stages } from "./roadmap";
+import { Panel, ServicePanel, ThemePicker } from "./components";
 
-export default function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [refresh, setRefresh] = useState(0);
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 7000);
-    loadHealth(controller.signal)
-      .then((result) => {
-        if (active) setHealth(result);
-      })
-      .finally(() => window.clearTimeout(timeout));
-    return () => {
-      active = false;
-      controller.abort();
-      window.clearTimeout(timeout);
-    };
-  }, [refresh]);
+function Roadmap() {
+  return (
+    <section id="roadmap" className="roadmap">
+      <h2>Project roadmap</h2>
+      <ol>
+        {stages.map((name, i) => (
+          <li key={name} aria-current={i === 1 ? "step" : undefined}>
+            <span className="index">{String(i + 1).padStart(2, "0")}</span>
+            <span>{name}</span>
+            <small>
+              {i === 0 ? "Verified" : i === 1 ? "Under review" : "Planned"}
+            </small>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
+function StudentWorkspace() {
   return (
     <>
-      <a className="skip" href="#main">
+      <div className="intro">
+        <p className="overline">Student workspace</p>
+        <h1>Learning desk</h1>
+        <p>Your local workspace for programming and DSA practice.</p>
+      </div>
+      <div className="columns grid gap-5">
+        <section className="feature" id="foundation">
+          <h2>Your learning path</h2>
+          <p>
+            Start with programming fundamentals, then work through DSA patterns
+            and guided practice.
+          </p>
+          <a className="action" href="#roadmap">
+            Explore the 15-stage plan <span aria-hidden="true">↓</span>
+          </a>
+          <small>Accounts arrive in Stage 3</small>
+        </section>
+        <ServicePanel />
+      </div>
+      <Roadmap />
+    </>
+  );
+}
+function AdminWorkspace() {
+  return (
+    <>
+      <div className="intro">
+        <p className="overline">Admin workspace</p>
+        <h1>Operations overview</h1>
+        <p>
+          Inspect local services and the scope of upcoming administration tools.
+        </p>
+      </div>
+      <div className="columns grid gap-5">
+        <ServicePanel />
+        <Panel title="Administration access">
+          <p>
+            This preview shows public service health. Account roles arrive in
+            Stage 3. Content review and user management are planned for Stage
+            14.
+          </p>
+          <a href="#roadmap">View the project roadmap →</a>
+        </Panel>
+      </div>
+    </>
+  );
+}
+function readView() {
+  const hash = window.location.hash;
+  if (hash === "#admin") return "admin";
+  if (["", "#student", "#main", "#foundation", "#roadmap"].includes(hash))
+    return "student";
+  return "missing";
+}
+export default function App() {
+  const [view, setView] = useState(readView);
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    function navigate() {
+      setView(readView());
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+  useEffect(() => {
+    document.title =
+      (view === "admin"
+        ? "Operations overview"
+        : view === "student"
+          ? "Learning desk"
+          : "Page unavailable") + " · SmartPrep AI";
+    if (window.location.hash === "#roadmap")
+      document.getElementById("roadmap")?.scrollIntoView();
+    else if (window.location.hash) main.current?.focus();
+  }, [view]);
+  return (
+    <>
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          main.current?.focus();
+        }}
+      >
         Skip to content
       </a>
       <header>
-        <a href="#main" className="brand">
-          <span className="mark">S</span> SmartPrep <b>AI</b>
-        </a>
-        <nav aria-label="Main">
-          <a href="#foundation">Foundation</a>
-          <a href="#roadmap">Roadmap</a>
-        </nav>
-        <span className="local">● Local first</span>
-      </header>
-      <main id="main">
-        <section className="hero">
-          <div>
-            <p className="eyebrow">YOUR LEARNING JOURNEY, BUILT WITH CARE</p>
-            <h1>
-              A stronger foundation.
-              <br />
-              <em>A smarter way to learn.</em>
-            </h1>
-            <p className="intro">
-              Programming, verified DSA practice, and a personal AI mentor.
-              Built to run locally, with your learning at the centre.
-            </p>
-            <a className="primary" href="#roadmap">
-              Explore the 15-stage plan <span aria-hidden="true">↗</span>
-            </a>
-            <p className="note">
-              Stage 1 · Foundation under review · Accounts arrive in Stage 3
-            </p>
-          </div>
-          <aside className="status" aria-label="Local services">
-            <div className="status-title">
-              <span className="eyebrow">WORKSPACE STATUS</span>
-              <span className="pill">Stage 01</span>
-            </div>
-            <h2>Connected to your machine.</h2>
-            <p>Live checks. No simulated results.</p>
-            <dl aria-live="polite" aria-atomic="true">
-              <div>
-                <dt>Flask API</dt>
-                <dd data-ok={health?.api === "online"}>
-                  {health?.api ?? "checking"}
-                </dd>
-              </div>
-              <div>
-                <dt>MySQL schema</dt>
-                <dd data-ok={health?.database === "ready"}>
-                  {health?.database ?? "checking"}
-                </dd>
-              </div>
-              <div>
-                <dt>Redis queue</dt>
-                <dd data-ok={health?.redis === "ready"}>
-                  {health?.redis ?? "checking"}
-                </dd>
-              </div>
-            </dl>
-            <button
-              onClick={() => {
-                setHealth(null);
-                setRefresh((value) => value + 1);
-              }}
+        <div className="bar flex flex-wrap items-center gap-4">
+          <a className="brand" href="#student">
+            <span aria-hidden="true">S</span> SmartPrep AI
+          </a>
+          <nav aria-label="Workspaces">
+            <a
+              href="#student"
+              aria-current={view === "student" ? "page" : undefined}
             >
-              Check services again
-            </button>
-            <p className="small">
-              Ollama is optional. Code execution stays disabled until isolation
-              is verified.
-            </p>
-          </aside>
-        </section>
-        <section id="foundation" aria-labelledby="foundation-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">THE FOUNDATION</p>
-              <h2 id="foundation-title">
-                Three principles. One learning platform.
-              </h2>
-            </div>
-            <span>₹0 paid services required</span>
-          </div>
-          <div className="cards">
-            <article>
-              <span className="number">01 / TRUSTED CONTENT</span>
-              <h3>Verified DSA</h3>
-              <p>
-                Curated sources, clear attribution, and authorized problem
-                content. External progress stays separate from judged
-                submissions.
-              </p>
-              <span className="stage">Planned · Stage 6</span>
-            </article>
-            <article>
-              <span className="number">02 / PERSONAL GUIDANCE</span>
-              <h3>Local AI mentor</h3>
-              <p>
-                Progressive hints and explanations from a local model. Learning
-                evidence informs guidance, with your consent.
-              </p>
-              <span className="stage">Planned · Stages 9–10</span>
-            </article>
-            <article>
-              <span className="number">03 / DELIBERATE PRACTICE</span>
-              <h3>Adaptive practice</h3>
-              <p>
-                Targeted exercises validated against reference solutions and
-                test cases before they reach a student.
-              </p>
-              <span className="stage">Planned · Stage 11</span>
-            </article>
-          </div>
-        </section>
-        <section id="roadmap" aria-labelledby="roadmap-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">BUILD → TEST → REVIEW → APPROVE</p>
-              <h2 id="roadmap-title">The full journey, one stage at a time.</h2>
-            </div>
-          </div>
-          <ol className="roadmap">
-            {stages.map((stage, index) => (
-              <li key={stage} aria-current={index === 0 ? "step" : undefined}>
-                <span className="step">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span>{stage}</span>
-                <small>{index === 0 ? "Under review" : "Planned"}</small>
-              </li>
-            ))}
-          </ol>
-        </section>
+              Student
+            </a>
+            <a
+              href="#admin"
+              aria-current={view === "admin" ? "page" : undefined}
+            >
+              Admin
+            </a>
+          </nav>
+          <ThemePicker />
+        </div>
+      </header>
+      <main ref={main} id="main" tabIndex={-1}>
+        {view === "student" ? (
+          <StudentWorkspace />
+        ) : view === "admin" ? (
+          <AdminWorkspace />
+        ) : (
+          <Panel title="Workspace unavailable">
+            <h1>Page not found</h1>
+            <a href="#student">Return to learning desk</a>
+          </Panel>
+        )}
       </main>
-      <footer>
-        <span>SmartPrep AI · Learn with understanding.</span>
-        <span>Python / C++ / Java</span>
-      </footer>
     </>
   );
 }
