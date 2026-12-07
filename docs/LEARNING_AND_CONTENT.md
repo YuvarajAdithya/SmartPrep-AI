@@ -4,9 +4,9 @@
 
 Preserve the distinction between a question sheet, a platform study plan, and educational tutorials. `catalog/sources.json` records the four recovered source identities and official references. These are research metadata, not an imported problem bank or database seed. Source identity was checked against official pages on 23 November 2026; individual problem licensing, free accessibility, exact ordering, counts and correctness were not verified.
 
-Some source sites include paid offerings. No such offering is required or purchased. Stage 6 must filter for appropriate free resources and use external links unless explicit reuse permission or original ownership is documented. Never scrape/copy third-party statements, editorials, tests or solutions based only on popularity.
+Stage 6 ships a reviewed subset with 12 external problem links, 12 original pattern guides and references from the four publisher sources. The selected public pages were readable without sign-in. Source sites can put other features behind login or payment. All third-party material stays on the publisher sites. See the [Stage 6 access review](STAGE6.md).
 
-Every approved problem records source URL, author/attribution, topic, difficulty, sheet position, rights evidence, immutable version and review status. An authorized internally hosted problem gets a real harness and tests. An external link retains its original host; self-reported completion or permitted external evidence must be distinct from a locally judged accepted submission. The future `external_progress` records must not create `submissions` with invented verdicts.
+Approved links record publisher, source URL, topic, difficulty, SmartPrep sequence, access evidence and immutable version. Upstream sheet positions are recorded only when independently established. Internally hosted problems will require their own authorized statements and judge harnesses. External status lives in `external_progress` and creates no submission or judge verdict.
 
 Publication gate: draft → provenance/rights review → statement/reference/test verification → approved immutable version. AI-generated practice always retains its `ai_practice` identity and validation provenance. It must never appear as an established industry question.
 

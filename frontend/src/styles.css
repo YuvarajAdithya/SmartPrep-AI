@@ -1,5 +1,55 @@
 @import "tailwindcss";
 
+.dsa-layout {
+  max-width: 60rem;
+}
+.dsa-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.85rem;
+}
+.dsa-filters label,
+.dsa-problems label {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+}
+.dsa-filters label.answer {
+  display: flex;
+  align-items: center;
+}
+.dsa-filters input[type="search"] {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.55rem;
+}
+.dsa-filters select,
+.dsa-problems select {
+  max-width: 100%;
+  min-width: 0;
+}
+.dsa-problems li {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+}
+.dsa-problems h3 {
+  font-weight: 650;
+}
+.dsa-sources li {
+  padding: 0.5rem 0;
+}
+.pattern-guide dt {
+  margin-top: 0.75rem;
+  font-weight: 650;
+}
+.pattern-guide dd {
+  color: var(--muted);
+}
+
 .course-toolbar {
   display: flex;
   flex-wrap: wrap;

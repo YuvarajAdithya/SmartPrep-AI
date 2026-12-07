@@ -110,6 +110,19 @@ class ProblemVersion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
+class ExternalProgress(Base):
+    __tablename__ = "external_progress"
+    __table_args__ = (
+        CheckConstraint("status IN ('attempted','self_reported')", name="ck_external_status"),
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    version_id: Mapped[str] = mapped_column(ForeignKey("problem_versions.id"), primary_key=True)
+    status: Mapped[str] = mapped_column(String(24))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
 class Submission(Base):
     __tablename__ = "submissions"
     __table_args__ = (

@@ -24,7 +24,7 @@ def test_migration_roundtrip_and_model_drift(migrated_url):
     command.downgrade(config, "base")
     assert inspect(engine).get_table_names() == ["alembic_version"]
     command.upgrade(config, "head")
-    assert len(inspect(engine).get_table_names()) == 12
+    assert len(inspect(engine).get_table_names()) == 13
     engine.dispose()
 
 

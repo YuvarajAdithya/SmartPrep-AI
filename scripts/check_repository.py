@@ -69,6 +69,13 @@ def main():
     assert all(source["rights_status"] == "link_only" for source in catalog["sources"])
     assert {source["kind"] for source in catalog["sources"]} == {"sheet", "study_plan", "tutorial"}
     print("PASS: Catalog source types and link-only rights boundary")
+    from smartprep.dsa_release import approved_release
+
+    release = approved_release()
+    assert {source["key"] for source in release["sources"]} == {
+        source["key"] for source in catalog["sources"]
+    }
+    print("PASS: DSA release digest and reviewed link-only records")
 
 
 if __name__ == "__main__":

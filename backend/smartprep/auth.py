@@ -16,7 +16,7 @@ from .models import AuthSession, User, now
 
 auth = Blueprint("auth", __name__)
 TOKEN = re.compile(r"^[A-Za-z0-9_-]{43}$")
-COOKIE = "smartprep_stage5_session"
+COOKIE = "smartprep_stage6_session"
 IDLE = timedelta(minutes=30)
 ABSOLUTE = timedelta(hours=12)
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}

@@ -281,6 +281,7 @@ export function Account() {
               <div className="account-actions">
                 <a href="#onboarding">Continue to learning setup</a>
                 <a href="#fundamentals">Open programming fundamentals</a>
+                <a href="#dsa">Open verified DSA practice</a>
               </div>
             )}
             <p>
@@ -331,8 +332,8 @@ export function Account() {
             <div className="account-form">
               <p>
                 Reset removes your learning setup, baseline result, course
-                progress, learning events and skill estimates. It also turns off
-                personalization.
+                progress, external DSA practice, learning events and skill
+                estimates. It also turns off personalization.
               </p>
               <button
                 disabled={pending}
