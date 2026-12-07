@@ -6,4 +6,5 @@ RUN rpm -e mysql-shell \
     && rm -rf /usr/lib/mysqlsh \
     && microdnf update -y sqlite-libs \
     && microdnf clean all
+COPY --chmod=644 runtime-user.sh /docker-entrypoint-initdb.d/20-runtime-user.sh
 USER 999:999

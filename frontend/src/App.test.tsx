@@ -8,7 +8,9 @@ it("shows all agreed stages and honest unavailable service status", async () => 
   render(<App />);
   expect(screen.getAllByRole("listitem")).toHaveLength(15);
   await waitFor(() => expect(screen.getByText("offline")).toBeInTheDocument());
-  expect(screen.getByText(/Accounts arrive in Stage 3/)).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: "Open your account" }),
+  ).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Check services again" }));
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(4));
 });

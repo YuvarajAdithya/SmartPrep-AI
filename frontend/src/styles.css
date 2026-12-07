@@ -1,4 +1,38 @@
 @import "tailwindcss";
+
+.account-form {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 32rem;
+  margin-top: 1rem;
+}
+.account-form label {
+  display: grid;
+  gap: 0.3rem;
+}
+.account-form .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.account-form input:not([type="checkbox"]) {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+}
+.account-form button {
+  justify-self: start;
+}
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+[role="alert"],
+[role="status"] {
+  overflow-wrap: anywhere;
+}
 :root {
   color-scheme: light;
   --paper: #f6f5ef;

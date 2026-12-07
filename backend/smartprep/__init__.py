@@ -1,4 +1,6 @@
 import logging
+import os
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from flask import Flask, g, jsonify
@@ -19,19 +21,43 @@ def create_app(test_config=None):
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=True,
+        APP_ORIGIN=os.getenv("SMARTPREP_ORIGIN", "https://127.0.0.1:8081"),
+        ALLOW_LOCAL_HTTP=os.getenv("SMARTPREP_LOCAL_HTTP") == "1",
+        GITHUB_CLIENT_ID=os.getenv("SMARTPREP_GITHUB_ID", ""),
+        GITHUB_CLIENT_SECRET=os.getenv("SMARTPREP_GITHUB_SECRET", ""),
     )
     if test_config:
         app.config.update(test_config)
+    origin = urlsplit(app.config["APP_ORIGIN"])
+    if (
+        not origin.hostname
+        or origin.username is not None
+        or origin.path
+        or origin.fragment
+        or origin.query
+        or not (
+            origin.scheme == "https"
+            or (
+                origin.scheme == "http"
+                and origin.hostname == "127.0.0.1"
+                and app.config["ALLOW_LOCAL_HTTP"]
+            )
+        )
+    ):
+        raise ValueError("Use an HTTPS origin or explicitly enable loopback HTTP")
     configure_database(app, app.config["DATABASE_URL"])
     app.extensions["redis"] = Redis.from_url(
         app.config["REDIS_URL"], socket_connect_timeout=1, socket_timeout=1
     )
 
+    from . import accounts, github  # noqa: F401
     from .api import api
     from .auth import auth
+    from .operator import register_commands
 
     app.register_blueprint(api, url_prefix="/api/v1")
     app.register_blueprint(auth, url_prefix="/api/v1/auth")
+    register_commands(app)
 
     @app.before_request
     def request_context():

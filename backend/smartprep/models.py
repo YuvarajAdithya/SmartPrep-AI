@@ -29,13 +29,21 @@ def now():
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint("role IN ('student','admin')", name="ck_user_role"),)
+    __table_args__ = (
+        CheckConstraint("role IN ('student','admin')", name="ck_user_role"),
+        UniqueConstraint("github_id", name="uq_user_github"),
+        UniqueConstraint("recovery_hash", name="uq_user_recovery"),
+    )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str | None] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(16), default="student")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    display_name: Mapped[str | None] = mapped_column(String(80))
+    github_id: Mapped[str | None] = mapped_column(String(32))
+    recovery_hash: Mapped[str | None] = mapped_column(String(64))
+    recovery_expires_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class AuthSession(Base):
@@ -45,6 +53,7 @@ class AuthSession(Base):
     csrf_hash: Mapped[str] = mapped_column(String(64))
     expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime)
+    idle_expires_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class ContentSource(Base):

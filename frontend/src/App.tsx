@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { stages } from "./roadmap";
 import { Panel, ServicePanel, ThemePicker } from "./components";
+import { Account, AdminAccess } from "./Account";
 
 function Roadmap() {
   return (
@@ -8,11 +9,11 @@ function Roadmap() {
       <h2>Project roadmap</h2>
       <ol>
         {stages.map((name, i) => (
-          <li key={name} aria-current={i === 1 ? "step" : undefined}>
+          <li key={name} aria-current={i === 2 ? "step" : undefined}>
             <span className="index">{String(i + 1).padStart(2, "0")}</span>
             <span>{name}</span>
             <small>
-              {i === 0 ? "Verified" : i === 1 ? "Under review" : "Planned"}
+              {i < 2 ? "Verified" : i === 2 ? "Under review" : "Planned"}
             </small>
           </li>
         ))}
@@ -39,7 +40,7 @@ function StudentWorkspace() {
           <a className="action" href="#roadmap">
             Explore the 15-stage plan <span aria-hidden="true">↓</span>
           </a>
-          <small>Accounts arrive in Stage 3</small>
+          <a href="#account">Open your account</a>
         </section>
         <ServicePanel />
       </div>
@@ -59,14 +60,7 @@ function AdminWorkspace() {
       </div>
       <div className="columns grid gap-5">
         <ServicePanel />
-        <Panel title="Administration access">
-          <p>
-            This preview shows public service health. Account roles arrive in
-            Stage 3. Content review and user management are planned for Stage
-            14.
-          </p>
-          <a href="#roadmap">View the project roadmap →</a>
-        </Panel>
+        <AdminAccess />
       </div>
     </>
   );
@@ -74,6 +68,7 @@ function AdminWorkspace() {
 function readView() {
   const hash = window.location.hash;
   if (hash === "#admin") return "admin";
+  if (hash === "#account") return "account";
   if (["", "#student", "#main", "#foundation", "#roadmap"].includes(hash))
     return "student";
   return "missing";
@@ -94,7 +89,9 @@ export default function App() {
         ? "Operations overview"
         : view === "student"
           ? "Learning desk"
-          : "Page unavailable") + " · SmartPrep AI";
+          : view === "account"
+            ? "Account"
+            : "Page unavailable") + " · SmartPrep AI";
     if (window.location.hash === "#roadmap")
       document.getElementById("roadmap")?.scrollIntoView();
     else if (window.location.hash) main.current?.focus();
@@ -129,6 +126,12 @@ export default function App() {
             >
               Admin
             </a>
+            <a
+              href="#account"
+              aria-current={view === "account" ? "page" : undefined}
+            >
+              Account
+            </a>
           </nav>
           <ThemePicker />
         </div>
@@ -138,6 +141,8 @@ export default function App() {
           <StudentWorkspace />
         ) : view === "admin" ? (
           <AdminWorkspace />
+        ) : view === "account" ? (
+          <Account />
         ) : (
           <Panel title="Workspace unavailable">
             <h1>Page not found</h1>

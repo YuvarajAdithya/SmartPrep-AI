@@ -17,9 +17,25 @@ celery.conf.update(
     result_expires=3600,
     broker_connection_retry_on_startup=True,
     worker_prefetch_multiplier=1,
+    beat_schedule={
+        "prune-auth-sessions": {
+            "task": "smartprep.maintenance.prune_sessions",
+            "schedule": 3600.0,
+        }
+    },
 )
 
 
 @celery.task(name="smartprep.maintenance.ping")
 def ping():
     return {"status": "ok", "stage": 1}
+
+
+@celery.task(name="smartprep.maintenance.prune_sessions")
+def prune_sessions():
+    from . import create_app
+    from .operator import remove_stale_sessions
+
+    app = create_app()
+    with app.extensions["db_sessions"].begin() as db:
+        return {"removed": remove_stale_sessions(db)}

@@ -10,6 +10,7 @@ try:
             "MYSQL_DATABASE=smartprep\nMYSQL_USER=smartprep\n"
             f"MYSQL_PASSWORD={secrets.token_urlsafe(32)}\n"
             f"MYSQL_ROOT_PASSWORD={secrets.token_urlsafe(32)}\n"
+            f"MYSQL_APP_PASSWORD={secrets.token_urlsafe(32)}\n"
             "OLLAMA_MODEL=qwen2.5-coder:0.5b\n"
         )
     print("Created .env with random local credentials. Keep this file private.")

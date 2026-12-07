@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: SmartPrep AI Stage 1 API
-  version: 0.1.0
-  description: Foundation endpoints only; no account issuance, judging or mentoring routes.
+  title: SmartPrep AI Stage 3 API
+  version: 0.3.0
+  description: Local account, profile and service endpoints. Unsafe account requests require the configured browser Origin.
 servers:
-  - url: http://127.0.0.1:5000
+  - url: http://127.0.0.1:8081
 paths:
   /api/v1/health/live:
     get:
@@ -20,7 +20,7 @@ paths:
                 properties:
                   status: {const: ok}
                   service: {const: smartprep-api}
-                  stage: {const: 1}
+                  stage: {const: 3}
   /api/v1/health/ready:
     get:
       operationId: readiness
@@ -47,7 +47,7 @@ paths:
                 type: object
                 required: [stage, budget, features]
                 properties:
-                  stage: {const: 1}
+                  stage: {const: 3}
                   budget: {const: local-first}
                   features:
                     type: object
@@ -58,7 +58,7 @@ paths:
       security: [{sessionCookie: []}]
       responses:
         '200':
-          description: Identity from a valid stored session; issuance is not implemented.
+          description: Identity from a valid stored session.
           content:
             application/json:
               schema:
@@ -77,8 +77,150 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/auth/register:
+    post:
+      operationId: registerStudent
+      requestBody: {$ref: '#/components/requestBodies/Credentials'}
+      responses:
+        '201': {description: Student registered and session cookie set.}
+        '409': {description: Address already registered.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      requestBody: {$ref: '#/components/requestBodies/Credentials'}
+      responses:
+        '200': {description: Signed in with a fresh session cookie.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      security: [{sessionCookie: [], csrfHeader: []}]
+      responses:
+        '200': {description: Signed out of this session.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/logout-all:
+    post:
+      operationId: logoutAll
+      security: [{sessionCookie: [], csrfHeader: []}]
+      responses:
+        '200': {description: All account sessions revoked.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/recover:
+    post:
+      operationId: recoverAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token, password]
+              properties:
+                token: {type: string, minLength: 43, maxLength: 43}
+                password: {type: string, minLength: 12, maxLength: 128}
+      responses:
+        '200': {description: Password replaced and existing sessions revoked.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/profile:
+    get:
+      operationId: viewProfile
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: "Own profile, personalization preference and CSRF token."}
+        default: {$ref: '#/components/responses/AccountError'}
+    patch:
+      operationId: editProfile
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                display_name: {type: string, maxLength: 80}
+                personalized_analysis: {type: boolean}
+      responses:
+        '200': {description: Profile saved.}
+        default: {$ref: '#/components/responses/AccountError'}
+    delete:
+      operationId: deleteAccount
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              additionalProperties: false
+              properties:
+                confirm: {const: DELETE}
+      responses:
+        '200': {description: Account and owned records removed.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/export:
+    get:
+      operationId: exportAccount
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Downloadable JSON with own account and learning data.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/reset-learning:
+    post:
+      operationId: resetLearning
+      security: [{sessionCookie: [], csrfHeader: []}]
+      responses:
+        '200': {description: Learning events and skill estimates removed and personalization disabled.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/admin:
+    get:
+      operationId: verifyAdminAccess
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Active session with the administrator role.}
+        '403': {description: Active session without administrator access.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/providers:
+    get:
+      operationId: authProviders
+      responses:
+        '200': {description: Whether GitHub sign-in is configured.}
+  /api/v1/auth/github/start:
+    get:
+      operationId: beginGitHub
+      responses:
+        '302': {description: GitHub authorization redirect or local disabled message.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/auth/github/callback:
+    get:
+      operationId: completeGitHub
+      parameters:
+        - {name: code, in: query, schema: {type: string}}
+        - {name: state, in: query, schema: {type: string}}
+      responses:
+        '302': {description: Local account page with a new session or a sign-in failure message.}
 components:
+  requestBodies:
+    Credentials:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email, password]
+            additionalProperties: false
+            properties:
+              email: {type: string, maxLength: 254}
+              password: {type: string, minLength: 1, maxLength: 128}
   securitySchemes:
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
     sessionCookie:
       type: apiKey
       in: cookie
@@ -107,6 +249,11 @@ components:
             message: {type: string}
             request_id: {type: string, format: uuid}
   responses:
+    AccountError:
+      description: Account request failed. Rate limits include a Retry-After header.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
     Unauthorized:
       description: Missing, unknown, expired, revoked session or inactive user.
       content:

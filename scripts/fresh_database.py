@@ -13,7 +13,11 @@ def main():
     token = uuid4().hex
     name = f"smartprep-firstboot-{token}"
     volume = f"smartprep-firstboot-{token}"
-    env = {**os.environ, "MYSQL_ROOT_PASSWORD": secrets.token_urlsafe(32)}
+    env = {
+        **os.environ,
+        "MYSQL_ROOT_PASSWORD": secrets.token_urlsafe(32),
+        "MYSQL_APP_PASSWORD": secrets.token_urlsafe(32),
+    }
 
     def docker(*args, check=True):
         result = subprocess.run(
@@ -47,7 +51,9 @@ def main():
             "MYSQL_ROOT_PASSWORD",
             "--env",
             "MYSQL_DATABASE=firstboot_check",
-            "smartprep-stage1-mysql:latest",
+            "--env",
+            "MYSQL_APP_PASSWORD",
+            "smartprep-stage3-mysql:latest",
         )
         for attempt in range(60):
             result = docker(
@@ -88,7 +94,7 @@ def main():
             "application_database_untouched": True,
             "removed_unused_tools": True,
         }
-        evidence = Path(__file__).resolve().parents[1] / "docs/evidence/runtime"
+        evidence = Path(__file__).resolve().parents[1] / "docs/evidence/stage3"
         evidence.mkdir(parents=True, exist_ok=True)
         (evidence / "mysql-firstboot.json").write_text(json.dumps(record, indent=2) + "\n")
         print(json.dumps(record))

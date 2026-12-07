@@ -46,7 +46,18 @@ def main():
                     assert len(revision) == 40, "Actions must be pinned to a reviewed commit"
         print(f"PASS: {path.name} YAML, read-only permissions and action pins")
     spec = yaml.safe_load((ROOT / "docs/openapi.yaml").read_text(encoding="utf-8"))
-    assert len(spec["paths"]) == 4
+    from smartprep import create_app
+
+    app = create_app({"DATABASE_URL": ""})
+    routes = {
+        (rule.rule, method.lower())
+        for rule in app.url_map.iter_rules()
+        if rule.rule.startswith("/api/v1/")
+        for method in rule.methods - {"HEAD", "OPTIONS"}
+    }
+    assert routes == {
+        (path, method) for path, operations in spec["paths"].items() for method in operations
+    }
     assert spec["openapi"] == "3.1.0"
     validate(spec)
     print("PASS: OpenAPI 3.1 schema validation and endpoint inventory")

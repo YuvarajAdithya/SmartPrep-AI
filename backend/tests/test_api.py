@@ -9,7 +9,7 @@ def test_liveness_does_not_need_dependencies(monkeypatch):
     app = create_app({"TESTING": True})
     response = app.test_client().get("/api/v1/health/live")
     assert response.status_code == 200
-    assert response.json == {"status": "ok", "service": "smartprep-api", "stage": 1}
+    assert response.json == {"status": "ok", "service": "smartprep-api", "stage": 3}
 
 
 def test_readiness_checks_migrations_and_redis(client):
@@ -78,4 +78,4 @@ def test_request_body_size_limit(app, client):
 def test_capabilities_do_not_claim_future_features(client):
     features = client.get("/api/v1/capabilities").json["features"]
     assert features["judge"] == "disabled_until_isolation_verified"
-    assert features["authentication"] == "planned_stage_3"
+    assert features["authentication"] == "local_accounts"

@@ -61,17 +61,18 @@ jobs:
           python scripts/init_local_env.py
           docker compose config --quiet
           docker compose up --build -d --wait --wait-timeout 180
-          curl --fail http://127.0.0.1:8080/api/v1/health/ready
-          curl --fail http://127.0.0.1:8080/
+          curl --fail http://127.0.0.1:8081/api/v1/health/ready
+          curl --fail http://127.0.0.1:8081/
       - name: MySQL, Redis, Celery, migration and recovery checks
         run: |
           python scripts/fresh_database.py
           TEST_DATABASE_NAME=smartprep_check_build_only docker compose -f compose.yaml -f compose.checks.yaml --profile checks build checks
           python scripts/runtime_acceptance.py
+          python scripts/account_acceptance.py
       - name: Browser against the production containers
         working-directory: frontend
         env:
-          SMARTPREP_BASE_URL: http://127.0.0.1:8080
+          SMARTPREP_BASE_URL: http://127.0.0.1:8081
           EXPECT_SERVICES_READY: '1'
         run: |
           npm ci

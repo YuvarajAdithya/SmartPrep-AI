@@ -23,6 +23,7 @@ def app(migrated_url):
     app = create_app({"TESTING": True, "DATABASE_URL": migrated_url})
     engine = app.extensions["db_engine"]
     app.extensions["redis"] = Mock()
+    app.extensions["redis"].eval.return_value = 1
     yield app
     engine.dispose()
 

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('integration','ai','judge','isolation','firstboot')][string]$Check = 'integration',
+    [ValidateSet('integration','accounts','ai','judge','isolation','firstboot')][string]$Check = 'integration',
     [string]$Distribution = 'SmartPrep'
 )
 $ErrorActionPreference = 'Stop'
@@ -14,6 +14,7 @@ switch ($Check) {
         if ($LASTEXITCODE -ne 0) { throw 'Could not build the integration check image.' }
         & wsl @prefix python3 scripts/runtime_acceptance.py
     }
+    'accounts' { & wsl @prefix python3 scripts/account_acceptance.py }
     'ai' {
         Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'ai_acceptance.py') |
             & wsl @prefix docker compose exec -T api python -

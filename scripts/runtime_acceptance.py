@@ -9,7 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / "docs/evidence/runtime"
+EVIDENCE = ROOT / "docs/evidence/stage3"
 
 
 def main():
@@ -62,7 +62,7 @@ def main():
         except Exception as error:
             row = {"check": name, "status": "FAIL", "detail": str(error)}
         row["seconds"] = round(time.monotonic() - start, 2)
-        for key in ("MYSQL_PASSWORD", "MYSQL_ROOT_PASSWORD"):
+        for key in ("MYSQL_PASSWORD", "MYSQL_ROOT_PASSWORD", "MYSQL_APP_PASSWORD"):
             row["detail"] = str(row["detail"]).replace(values.get(key, "__unset__"), "[redacted]")
         results.append(row)
         (EVIDENCE / f"{name}.log").write_text(row["detail"], encoding="utf-8")
@@ -170,9 +170,7 @@ def main():
                 sql(f"SELECT label FROM `{restored}`.persistence_probe WHERE id=1;")
                 == "survived_restart"
             )
-            assert (
-                sql(f"SELECT version_num FROM `{restored}`.alembic_version;") == "0001_foundation"
-            )
+            assert sql(f"SELECT version_num FROM `{restored}`.alembic_version;") == "0002_accounts"
             return "Backup restored into a separate empty database; row and schema revision match."
 
         record("mysql-backup-restore", backup_restore)
@@ -193,6 +191,14 @@ def main():
             ).stdout
 
         record("readiness-after-restart", readiness)
+
+        def runtime_privileges():
+            grants = sql("SHOW GRANTS FOR 'smartprep_runtime'@'%';")
+            assert "SELECT, INSERT, UPDATE, DELETE ON" in grants
+            assert "ALL PRIVILEGES" not in grants and "GRANT OPTION" not in grants
+            return "Application identity has schema-scoped DML only."
+
+        record("mysql-runtime-privileges", runtime_privileges)
     finally:
         command(["exec", "-T", "redis", "redis-cli", "DEL", redis_key], check=False)
         for name in created:

@@ -33,7 +33,7 @@ def test_real_mysql_migration_and_constraints():
     with engine.connect() as connection:
         assert (
             connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
-            == "0001_foundation"
+            == "0002_accounts"
         )
         assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
         transaction = connection.get_transaction()

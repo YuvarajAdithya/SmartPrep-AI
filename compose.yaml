@@ -1,6 +1,6 @@
-name: smartprep-stage1
+name: smartprep-stage3
 x-api-env: &api-env
-  DATABASE_URL: mysql+pymysql://${MYSQL_USER:-smartprep}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@mysql:3306/${MYSQL_DATABASE:-smartprep}?charset=utf8mb4
+  DATABASE_URL: mysql+pymysql://smartprep_runtime:${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}@mysql:3306/${MYSQL_DATABASE:-smartprep}?charset=utf8mb4
   REDIS_URL: redis://redis:6379/0
   OLLAMA_URL: http://ollama:11434
   OLLAMA_MODEL: ${OLLAMA_MODEL:-}
@@ -23,6 +23,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-smartprep}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
     volumes: [mysql-data:/var/lib/mysql]
     networks: [data]
     security_opt: [no-new-privileges:true]
@@ -51,14 +52,23 @@ services:
       retries: 10
   migrate:
     <<: *api
+    environment:
+      <<: *api-env
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-smartprep}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@mysql:3306/${MYSQL_DATABASE:-smartprep}?charset=utf8mb4
     command: [alembic, upgrade, head]
     restart: 'no'
     depends_on:
       mysql: {condition: service_healthy}
   api:
     <<: *api
+    environment:
+      <<: *api-env
+      SMARTPREP_ORIGIN: http://127.0.0.1:8081
+      SMARTPREP_LOCAL_HTTP: '1'
+      SMARTPREP_GITHUB_ID: ${SMARTPREP_GITHUB_ID:-}
+      SMARTPREP_GITHUB_SECRET: ${SMARTPREP_GITHUB_SECRET:-}
     networks: [frontend, data]
-    ports: ['127.0.0.1:5000:5000']
+    ports: ['127.0.0.1:5001:5000']
     depends_on:
       migrate: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
@@ -69,13 +79,13 @@ services:
       retries: 10
   worker:
     <<: *api
-    command: [celery, -A, smartprep.tasks:celery, worker, --loglevel=INFO, --concurrency=1, -Q, maintenance]
+    command: [celery, -A, smartprep.tasks:celery, worker, --loglevel=INFO, --concurrency=1, -Q, maintenance, --beat, --schedule=/tmp/smartprep-beat]
     depends_on:
       migrate: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
   web:
     build: ./frontend
-    ports: ['127.0.0.1:8080:8080']
+    ports: ['127.0.0.1:8081:8080']
     networks: [frontend]
     read_only: true
     tmpfs: ['/tmp:rw,noexec,nosuid,size=32m']

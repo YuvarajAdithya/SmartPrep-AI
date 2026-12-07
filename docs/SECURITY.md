@@ -4,7 +4,9 @@
 
 Local development only. API and web host ports bind to loopback. Database and Redis ports are not published. App containers run without capabilities or privilege escalation; API/worker filesystems are read-only with temporary storage. No application container mounts the Docker daemon. Secrets come from ignored local environment files. Error responses and logs do not serialize credentials, SQL statements, tokens or submitted code.
 
-## Authentication decision (Stage 3 implementation gate)
+## Historical Stage 1 authentication decision
+
+See [Stage 3 account security and operator workflows](STAGE3.md) for the implementation and current verification.
 
 Use a 256-bit random opaque session token in an HttpOnly, SameSite=Lax, host-only cookie with path `/`. Store only a SHA-256 digest in MySQL, with user ID, CSRF digest, expiry and revocation. Use Secure cookies over HTTPS. If a development-only HTTP exception is introduced, it must be explicit, loopback-only and fail outside development; Stage 1 issues no cookies and has no insecure bypass.
 
