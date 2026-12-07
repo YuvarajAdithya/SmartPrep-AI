@@ -1,18 +1,18 @@
-# SmartPrep AI · Stage 6 review
+# SmartPrep AI · Stage 7 coding workspace
 
-[Open verified DSA practice](http://127.0.0.1:8084/#dsa). Sign in as a student to browse 12 original pattern guides and 12 reviewed external problem links, then save your own practice status. Use the publisher's site for statements and submissions.
+[Open the local coding workspace](http://127.0.0.1:8085/#workspace). Sign in as a student and choose Python, C++ or Java. Write in Monaco or the plain text editor and compare your reasoning with the supplied sample cases. Drafts save automatically to the student account.
 
-On Windows, start this local review stack from the project directory:
+Start the Stage 7 stack from this project directory on Windows:
 
 ```powershell
 python scripts/init_local_env.py
 .\scripts\stack.ps1 -Action start
 ```
 
-The wrapper uses Docker with Linux containers or the SmartPrep WSL distribution. On Linux, generate the environment file and run `docker compose up --build -d --wait`. Stage 6 uses web port 8084 and API port 5004, with its own MySQL and Redis volumes. A fresh stack needs a student account. Keep the generated `.env` private.
+Use Docker with Linux containers or the dedicated SmartPrep WSL distribution. On Linux, run the environment generator and `docker compose up --build -d --wait`. This stage uses web port 8085, API port 5005 and separate local volumes. The workspace stores source text. Code execution and judging belong to Stage 8.
 
-- [Stage 6 source review and verification](docs/STAGE6.md)
+- [Stage 7 workspace review](docs/STAGE7.md)
+- [What changed in each stage](CHANGELOG.md)
 - [API contract](docs/openapi.yaml)
 - [15-stage roadmap](docs/ROADMAP.md)
-- [Learning and content design](docs/LEARNING_AND_CONTENT.md)
-- [Stage 5 fundamentals review](docs/STAGE5.md)
+- [Stage 6 verified DSA](docs/STAGE6.md)

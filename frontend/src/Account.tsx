@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Panel } from "./components";
+import { clearWorkspaceJournals } from "./workspaceJournal";
 
 type Profile = {
   user: { email: string; role: string; display_name: string | null };
@@ -184,6 +185,7 @@ export function Account() {
         confirm === undefined ? undefined : { confirm },
         profile.csrf_token,
       );
+      clearWorkspaceJournals();
       await refresh();
       setNotice(message);
     });
@@ -282,6 +284,7 @@ export function Account() {
                 <a href="#onboarding">Continue to learning setup</a>
                 <a href="#fundamentals">Open programming fundamentals</a>
                 <a href="#dsa">Open verified DSA practice</a>
+                <a href="#workspace">Open coding workspace</a>
               </div>
             )}
             <p>
@@ -332,8 +335,8 @@ export function Account() {
             <div className="account-form">
               <p>
                 Reset removes your learning setup, baseline result, course
-                progress, external DSA practice, learning events and skill
-                estimates. It also turns off personalization.
+                progress, external DSA practice, coding drafts, learning events
+                and skill estimates. It also turns off personalization.
               </p>
               <button
                 disabled={pending}

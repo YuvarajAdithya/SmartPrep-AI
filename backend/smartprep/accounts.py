@@ -28,6 +28,7 @@ from .models import (
     StudentOnboarding,
     Submission,
     User,
+    WorkspaceDraft,
     now,
 )
 
@@ -222,6 +223,7 @@ def export_data():
         baseline_assessment=next(iter(owned_rows(StudentOnboarding)), None),
         curriculum_progress=owned_rows(CurriculumProgress),
         external_dsa_progress=owned_rows(ExternalProgress),
+        workspace_drafts=owned_rows(WorkspaceDraft),
         submissions=owned_rows(Submission),
     )
     response.headers["Content-Disposition"] = 'attachment; filename="smartprep-account.json"'
@@ -245,6 +247,7 @@ def reset_learning():
         StudentOnboarding,
         CurriculumProgress,
         ExternalProgress,
+        WorkspaceDraft,
     ):
         g.db.execute(delete(model).where(model.user_id == g.account.id))
     consent = g.db.get(LearningConsent, g.account.id)

@@ -1,0 +1,20 @@
+# SmartPrep AI stage history
+
+## Stage 7 · Coding workspace
+
+- Added Monaco editing for Python, C++ and Java, with language highlighting, keyword suggestions, indent and outdent, and keyboard shortcuts.
+- Added two original exercises with language-specific starters, read-only sample cases, expected outputs and explanations.
+- Added private MySQL drafts with autosave, revision conflicts, a plain text editor, and same-tab recovery after a failed save.
+- Included saved drafts in account export and removal, and kept execution and judging in Stage 8.
+- Verified the production build, 78 backend tests, six frontend tests, 13 browser tests and seven Docker infrastructure check groups. The frontend dependency audit reported zero known findings.
+
+[Stage 7 details and verification](docs/STAGE7.md)
+
+## Earlier stages
+
+- [Stage 6](docs/STAGE6.md) added the verified DSA catalog and external practice records.
+- [Stage 5](docs/STAGE5.md) added the Python, C++ and Java fundamentals tracks.
+- [Stage 4](docs/STAGE4.md) added onboarding and the baseline assessment.
+- [Stage 3](docs/STAGE3.md) added accounts, sessions, recovery and privacy settings.
+- [Stage 2](docs/STAGE2.md) added the frontend design system and workspaces.
+- [Stage 1](docs/VERIFICATION.md) established the local architecture and infrastructure.

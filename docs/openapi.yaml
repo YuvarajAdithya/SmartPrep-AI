@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: SmartPrep AI Stage 6 API
-  version: 0.6.0
+  title: SmartPrep AI Stage 7 API
+  version: 0.7.0
   description: Local account, profile and service endpoints. Unsafe account requests require the configured browser Origin.
 servers:
-  - url: http://127.0.0.1:8084
+  - url: http://127.0.0.1:8085
 paths:
   /api/v1/health/live:
     get:
@@ -20,7 +20,7 @@ paths:
                 properties:
                   status: {const: ok}
                   service: {const: smartprep-api}
-                  stage: {const: 6}
+                  stage: {const: 7}
   /api/v1/health/ready:
     get:
       operationId: readiness
@@ -47,7 +47,7 @@ paths:
                 type: object
                 required: [stage, budget, features]
                 properties:
-                  stage: {const: 6}
+                  stage: {const: 7}
                   budget: {const: local-first}
                   features:
                     type: object
@@ -348,6 +348,41 @@ paths:
         '200': {description: Personal self-reported practice status saved.}
         '404': {description: Approved external problem version not found.}
         default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/workspace:
+    get:
+      operationId: codingWorkspace
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Original exercises and available editor languages.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/workspace/{exercise}/{language}:
+    parameters:
+      - {name: exercise, in: path, required: true, schema: {enum: [warming-steps, first-repeat]}}
+      - {name: language, in: path, required: true, schema: {enum: [python, cpp, java]}}
+    get:
+      operationId: readWorkspaceDraft
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Private draft or starter code with authored sample cases.}
+        default: {$ref: '#/components/responses/AccountError'}
+    put:
+      operationId: saveWorkspaceDraft
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code, revision]
+              properties:
+                code: {type: string, description: UTF-8 source text limited to 8192 bytes.}
+                revision: {type: integer, minimum: 0}
+      responses:
+        '200': {description: Saved draft revision.}
+        '409': {description: A newer revision exists.}
+        default: {$ref: '#/components/responses/AccountError'}
 components:
   requestBodies:
     Credentials:
@@ -369,7 +404,7 @@ components:
     sessionCookie:
       type: apiKey
       in: cookie
-      name: smartprep_stage6_session
+      name: smartprep_stage7_session
   schemas:
     Readiness:
       type: object

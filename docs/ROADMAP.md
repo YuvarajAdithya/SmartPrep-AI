@@ -1,6 +1,6 @@
 # Agreed 15-stage scope
 
-The recovered roadmap continues through Stage 6. The first five stages passed local verification. GitHub publication requires separate explicit approval.
+Each completed stage is verified, recorded in the [stage history](../CHANGELOG.md), and published with its own GitHub tag before work on the next stage begins.
 
 | Stage | Scope | Acceptance outcome |
 |---|---|---|

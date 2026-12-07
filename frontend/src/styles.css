@@ -1,5 +1,68 @@
 @import "tailwindcss";
 
+.workspace-layout {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.workspace-selectors,
+.workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.workspace-actions button {
+  margin-top: 0;
+}
+.workspace-layout h3 {
+  margin-top: 1.2rem;
+  font-weight: 650;
+}
+.sample-values {
+  margin: 1rem 0;
+}
+.sample-values dt {
+  font-weight: 650;
+}
+.sample-values dd {
+  margin: 0.3rem 0 0.8rem;
+}
+.monaco-draft {
+  width: 100%;
+  height: 24rem;
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+}
+.editor-hint {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+}
+.workspace-plain {
+  display: grid;
+  gap: 0.5rem;
+}
+.workspace-plain textarea {
+  min-height: 20rem;
+  border: 1px solid var(--line);
+  padding: 0.7rem;
+  font-family: monospace;
+}
+.workspace-conflict {
+  border: 1px solid var(--line);
+  padding: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.workspace-layout pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 56rem) {
+  .workspace-layout {
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+  }
+}
+
 .dsa-layout {
   max-width: 60rem;
 }

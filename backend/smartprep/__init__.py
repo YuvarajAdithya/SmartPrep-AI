@@ -21,7 +21,7 @@ def create_app(test_config=None):
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=True,
-        APP_ORIGIN=os.getenv("SMARTPREP_ORIGIN", "https://127.0.0.1:8084"),
+        APP_ORIGIN=os.getenv("SMARTPREP_ORIGIN", "https://127.0.0.1:8085"),
         ALLOW_LOCAL_HTTP=os.getenv("SMARTPREP_LOCAL_HTTP") == "1",
         GITHUB_CLIENT_ID=os.getenv("SMARTPREP_GITHUB_ID", ""),
         GITHUB_CLIENT_SECRET=os.getenv("SMARTPREP_GITHUB_SECRET", ""),
@@ -57,12 +57,14 @@ def create_app(test_config=None):
     from .dsa import dsa
     from .onboarding import onboarding
     from .operator import register_commands
+    from .workspace import workspace
 
     app.register_blueprint(api, url_prefix="/api/v1")
     app.register_blueprint(auth, url_prefix="/api/v1/auth")
     app.register_blueprint(onboarding, url_prefix="/api/v1/onboarding")
     app.register_blueprint(curriculum, url_prefix="/api/v1/curriculum")
     app.register_blueprint(dsa, url_prefix="/api/v1/dsa")
+    app.register_blueprint(workspace, url_prefix="/api/v1/workspace")
     register_commands(app)
 
     @app.before_request

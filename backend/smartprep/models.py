@@ -191,6 +191,22 @@ class CurriculumProgress(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
+class WorkspaceDraft(Base):
+    __tablename__ = "workspace_drafts"
+    __table_args__ = (
+        CheckConstraint("revision >= 1", name="ck_workspace_revision"),
+        CheckConstraint("language IN ('python','cpp','java')", name="ck_workspace_language"),
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    exercise: Mapped[str] = mapped_column(String(32), primary_key=True)
+    language: Mapped[str] = mapped_column(String(12), primary_key=True)
+    code: Mapped[str] = mapped_column(Text)
+    revision: Mapped[int] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
 class LearningEvent(Base):
     __tablename__ = "learning_events"
     __table_args__ = (
