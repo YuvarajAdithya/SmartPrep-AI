@@ -53,7 +53,7 @@ def main():
             "MYSQL_DATABASE=firstboot_check",
             "--env",
             "MYSQL_APP_PASSWORD",
-            "smartprep-stage7-mysql:latest",
+            "smartprep-stage8-mysql:latest",
         )
         for attempt in range(60):
             result = docker(
@@ -94,7 +94,7 @@ def main():
             "application_database_untouched": True,
             "removed_unused_tools": True,
         }
-        evidence = Path(__file__).resolve().parents[1] / "docs/evidence/stage7"
+        evidence = Path(__file__).resolve().parents[1] / "docs/evidence/stage8"
         evidence.mkdir(parents=True, exist_ok=True)
         (evidence / "mysql-firstboot.json").write_text(json.dumps(record, indent=2) + "\n")
         print(json.dumps(record))

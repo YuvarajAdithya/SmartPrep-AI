@@ -4,7 +4,7 @@ from smartprep.curriculum_content import LESSONS, VERSION
 from smartprep.models import CurriculumProgress
 
 ROOT = "/api/v1/curriculum"
-ORIGIN = {"Origin": "https://127.0.0.1:8085"}
+ORIGIN = {"Origin": "https://127.0.0.1:8086"}
 
 
 def register(client, email="student@example.test"):

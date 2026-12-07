@@ -1,0 +1,11 @@
+{
+  "bridge": "none",
+  "ip-forward": false,
+  "ip-masq": false,
+  "iptables": false,
+  "runtimes": {
+    "runsc": {
+      "path": "runsc"
+    }
+  }
+}

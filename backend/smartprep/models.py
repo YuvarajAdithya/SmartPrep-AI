@@ -148,6 +148,29 @@ class Submission(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
+class JudgeJob(Base):
+    __tablename__ = "judge_jobs"
+    __table_args__ = (
+        CheckConstraint("attempts >= 0 AND attempts <= 2", name="ck_judge_attempts"),
+        CheckConstraint(
+            "(lease_hash IS NULL AND lease_until IS NULL) OR "
+            "(lease_hash IS NOT NULL AND lease_until IS NOT NULL)",
+            name="ck_judge_lease_pair",
+        ),
+    )
+    submission_id: Mapped[str] = mapped_column(
+        ForeignKey("submissions.id", ondelete="CASCADE"), primary_key=True
+    )
+    source: Mapped[str] = mapped_column(Text)
+    samples_only: Mapped[bool] = mapped_column(Boolean)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    lease_hash: Mapped[str | None] = mapped_column(String(64))
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime)
+    outcome: Mapped[str | None] = mapped_column(String(24))
+    bundle_digest: Mapped[str | None] = mapped_column(String(64), index=True)
+    result: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+
+
 class LearningConsent(Base):
     __tablename__ = "learning_consents"
     user_id: Mapped[str] = mapped_column(

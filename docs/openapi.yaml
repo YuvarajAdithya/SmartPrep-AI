@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: SmartPrep AI Stage 7 API
-  version: 0.7.0
+  title: SmartPrep AI Stage 8 API
+  version: 0.8.0
   description: Local account, profile and service endpoints. Unsafe account requests require the configured browser Origin.
 servers:
-  - url: http://127.0.0.1:8085
+  - url: http://127.0.0.1:8086
 paths:
   /api/v1/health/live:
     get:
@@ -20,7 +20,7 @@ paths:
                 properties:
                   status: {const: ok}
                   service: {const: smartprep-api}
-                  stage: {const: 7}
+                  stage: {const: 8}
   /api/v1/health/ready:
     get:
       operationId: readiness
@@ -47,7 +47,7 @@ paths:
                 type: object
                 required: [stage, budget, features]
                 properties:
-                  stage: {const: 7}
+                  stage: {const: 8}
                   budget: {const: local-first}
                   features:
                     type: object
@@ -383,6 +383,43 @@ paths:
         '200': {description: Saved draft revision.}
         '409': {description: A newer revision exists.}
         default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/judge:
+    get:
+      operationId: listJudgeSubmissions
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Judge readiness and the signed-in student's latest 30 submissions.}
+        default: {$ref: '#/components/responses/AccountError'}
+    post:
+      operationId: queueJudgeSubmission
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [exercise, language, source, samples_only, key]
+              properties:
+                exercise: {enum: [warming-steps, first-repeat]}
+                language: {enum: [python, cpp, java]}
+                source: {type: string, minLength: 1, maxLength: 8192}
+                samples_only: {type: boolean}
+                key: {type: string, format: uuid}
+      responses:
+        '202': {description: Submission was queued or the existing request key was returned.}
+        '503': {description: The isolated judge is offline.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/judge/{submission_id}/cancel:
+    parameters:
+      - {name: submission_id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: cancelJudgeSubmission
+      security: [{sessionCookie: [], csrfHeader: []}]
+      responses:
+        '200': {description: The submission was cancelled and its lease invalidated.}
+        default: {$ref: '#/components/responses/AccountError'}
 components:
   requestBodies:
     Credentials:
@@ -404,7 +441,7 @@ components:
     sessionCookie:
       type: apiKey
       in: cookie
-      name: smartprep_stage7_session
+      name: smartprep_stage8_session
   schemas:
     Readiness:
       type: object

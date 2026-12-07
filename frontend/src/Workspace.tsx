@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Panel } from "./components";
 import { journalKey, readJournal, writeJournal } from "./workspaceJournal";
+import JudgePanel from "./JudgePanel";
 
 const MonacoDraft = lazy(() => import("./MonacoDraft"));
 
@@ -247,8 +248,8 @@ function EditorSession({
         </dl>
         <p>{sampleCase.explanation}</p>
         <p>
-          Sample cases are for tracing by hand. Code execution arrives in Stage
-          8.
+          Run these samples to compare your output, or submit for the full
+          check.
         </p>
       </Panel>
       <Panel title="Your code">
@@ -334,6 +335,13 @@ function EditorSession({
           </Suspense>
         )}
       </Panel>
+      <JudgePanel
+        exercise={path.split("/")[1]}
+        language={language}
+        code={code}
+        csrf={overview.csrf_token}
+        tooLong={tooLong}
+      />
     </div>
   );
 }

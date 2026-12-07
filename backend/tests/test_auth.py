@@ -29,20 +29,20 @@ def seed_session(app, *, role="student", active=True, expired=False, revoked=Fal
 @pytest.mark.parametrize("token", [None, "admin", "x" * 43])
 def test_missing_malformed_or_unknown_cookie_is_unauthorized(client, token):
     if token:
-        client.set_cookie("smartprep_stage7_session", token)
+        client.set_cookie("smartprep_stage8_session", token)
     assert client.get("/api/v1/auth/me").status_code == 401
 
 
 @pytest.mark.parametrize("kwargs", [{"expired": True}, {"revoked": True}, {"active": False}])
 def test_invalid_session_is_rejected(app, client, kwargs):
     token, _ = seed_session(app, **kwargs)
-    client.set_cookie("smartprep_stage7_session", token)
+    client.set_cookie("smartprep_stage8_session", token)
     assert client.get("/api/v1/auth/me").status_code == 401
 
 
 def test_valid_session_only_returns_public_identity(app, client):
     token, _ = seed_session(app)
-    client.set_cookie("smartprep_stage7_session", token)
+    client.set_cookie("smartprep_stage8_session", token)
     response = client.get("/api/v1/auth/me")
     assert response.status_code == 200
     assert set(response.json["user"]) == {"id", "role"}
@@ -55,10 +55,10 @@ def test_role_and_csrf_checks(app, client):
         return {"ok": True}
 
     student, student_csrf = seed_session(app)
-    client.set_cookie("smartprep_stage7_session", student)
+    client.set_cookie("smartprep_stage8_session", student)
     assert client.post("/admin-action", headers={"X-CSRF-Token": student_csrf}).status_code == 403
     admin, csrf = seed_session(app, role="admin")
-    client.set_cookie("smartprep_stage7_session", admin)
+    client.set_cookie("smartprep_stage8_session", admin)
     assert client.post("/admin-action").status_code == 403
     assert client.post("/admin-action", headers={"X-CSRF-Token": "x" * 43}).status_code == 403
     assert client.post("/admin-action", headers={"X-CSRF-Token": csrf}).status_code == 200
@@ -66,5 +66,5 @@ def test_role_and_csrf_checks(app, client):
 
 def test_unconfigured_auth_storage_fails_closed(app, client):
     app.extensions.pop("db_sessions")
-    client.set_cookie("smartprep_stage7_session", secrets.token_urlsafe(32))
+    client.set_cookie("smartprep_stage8_session", secrets.token_urlsafe(32))
     assert client.get("/api/v1/auth/me").status_code == 503

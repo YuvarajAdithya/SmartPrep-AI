@@ -13,6 +13,8 @@ dist/
 *.tsbuildinfo
 playwright-report/
 test-results/
+docs/evidence/stage8/
+docs/evidence/stage8-*.log
 *.db
 *.egg-info/
 build/

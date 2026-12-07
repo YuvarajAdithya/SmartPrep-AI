@@ -1,5 +1,14 @@
 # SmartPrep AI stage history
 
+## Stage 8 · Local code execution and judging
+
+- Connected the coding workspace to sample runs, full judging, cancellation and private submission history for Python, C++ and Java.
+- Added a durable MySQL queue with idempotent submissions, expiring worker leases, bounded retries and account export support.
+- Added an offline KVM guest with gVisor, digest-pinned language images, versioned private cases, scoped credentials and a single private link to the app host.
+- Verified 30 cases across six full exercise and language combinations. The local suite also tested sample runs, verdict classification, time and output limits, account controls and database recovery.
+
+[Stage 8 details and verification](docs/STAGE8.md)
+
 ## Stage 7 · Coding workspace
 
 - Added Monaco editing for Python, C++ and Java, with language highlighting, keyword suggestions, indent and outdent, and keyboard shortcuts.

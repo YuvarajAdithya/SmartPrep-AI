@@ -4,9 +4,15 @@ from sqlalchemy import text
 api = Blueprint("api", __name__)
 
 
+def judge_status():
+    from .judge_api import available
+
+    return "available" if available() else "disabled_until_isolation_verified"
+
+
 @api.get("/health/live")
 def live():
-    return jsonify(status="ok", service="smartprep-api", stage=7)
+    return jsonify(status="ok", service="smartprep-api", stage=8)
 
 
 @api.get("/health/ready")
@@ -19,7 +25,7 @@ def ready():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
             revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
-            if revision != "0006_workspace_drafts":
+            if revision != "0008_judge_delivery":
                 raise RuntimeError("Migration required")
         checks["database"] = "ready"
     except Exception:
@@ -38,7 +44,7 @@ def ready():
 @api.get("/capabilities")
 def capabilities():
     return jsonify(
-        stage=7,
+        stage=8,
         budget="local-first",
         features={
             "authentication": "local_accounts",
@@ -46,7 +52,7 @@ def capabilities():
             "curriculum": "programming_fundamentals",
             "verified_dsa": "reviewed_link_catalog",
             "workspace": "code_editing_and_drafts",
-            "judge": "disabled_until_isolation_verified",
+            "judge": judge_status(),
             "ai_mentor": "planned_stage_9",
             "adaptive_learning": "planned_stage_10",
             "ai_practice": "planned_stage_11",

@@ -22,6 +22,7 @@ from .auth import (
 from .models import (
     CurriculumProgress,
     ExternalProgress,
+    JudgeJob,
     LearningConsent,
     LearningEvent,
     SkillEstimate,
@@ -210,6 +211,11 @@ def update_profile():
 @require_session()
 def export_data():
     consent = g.db.get(LearningConsent, g.account.id)
+    jobs = g.db.execute(
+        select(JudgeJob.submission_id, JudgeJob.source, JudgeJob.samples_only, JudgeJob.outcome)
+        .join(Submission, Submission.id == JudgeJob.submission_id)
+        .where(Submission.user_id == g.account.id)
+    )
     response = jsonify(
         user=profile(g.account),
         consent={
@@ -225,6 +231,7 @@ def export_data():
         external_dsa_progress=owned_rows(ExternalProgress),
         workspace_drafts=owned_rows(WorkspaceDraft),
         submissions=owned_rows(Submission),
+        judge_runs=[dict(row._mapping) for row in jobs],
     )
     response.headers["Content-Disposition"] = 'attachment; filename="smartprep-account.json"'
     return response

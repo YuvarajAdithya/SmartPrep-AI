@@ -6,7 +6,7 @@ from smartprep.dsa_release import APPROVED, approved_release, fingerprint, valid
 from smartprep.models import ExternalProgress, ProblemVersion, Submission
 
 URL = "/api/v1/dsa"
-ORIGIN = {"Origin": "https://127.0.0.1:8085"}
+ORIGIN = {"Origin": "https://127.0.0.1:8086"}
 
 
 def register(client, email="dsa-student@example.test"):

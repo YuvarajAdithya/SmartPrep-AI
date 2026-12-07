@@ -1,0 +1,16 @@
+[Unit]
+Description=SmartPrep isolated judge guest
+Requires=docker.service
+After=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/smartprep-judge
+ExecStart=/usr/bin/python3 -m scripts.judge_runner.guest
+StandardError=journal+console
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
