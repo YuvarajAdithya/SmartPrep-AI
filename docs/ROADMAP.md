@@ -1,6 +1,6 @@
 # Agreed 15-stage scope
 
-The recovered roadmap continues through Stage 3. Stages 1 and 2 passed local verification, and the user authorized building Stage 3 locally. GitHub publication requires separate explicit approval.
+The recovered roadmap continues through Stage 4. The first three stages passed local verification. GitHub publication requires separate explicit approval.
 
 | Stage | Scope | Acceptance outcome |
 |---|---|---|

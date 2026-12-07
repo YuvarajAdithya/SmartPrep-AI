@@ -6,7 +6,7 @@ api = Blueprint("api", __name__)
 
 @api.get("/health/live")
 def live():
-    return jsonify(status="ok", service="smartprep-api", stage=3)
+    return jsonify(status="ok", service="smartprep-api", stage=4)
 
 
 @api.get("/health/ready")
@@ -19,7 +19,7 @@ def ready():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
             revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
-            if revision != "0002_accounts":
+            if revision != "0003_onboarding":
                 raise RuntimeError("Migration required")
         checks["database"] = "ready"
     except Exception:
@@ -38,10 +38,11 @@ def ready():
 @api.get("/capabilities")
 def capabilities():
     return jsonify(
-        stage=3,
+        stage=4,
         budget="local-first",
         features={
             "authentication": "local_accounts",
+            "onboarding": "student_baseline",
             "verified_dsa": "planned_stage_6",
             "judge": "disabled_until_isolation_verified",
             "ai_mentor": "planned_stage_9",

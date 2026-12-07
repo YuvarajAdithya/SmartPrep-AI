@@ -18,7 +18,7 @@ Capture demonstrated concepts, observed errors, topic performance, hint level/de
 
 Events must reference the immutable problem/submission context where relevant. Infrastructure retries reuse the same event identity; they do not count as additional learning failures. Skill changes require attributable evidence and confidence; forgetting/revision scheduling uses explicit rules with versioned parameters. Recommendations must expose why an activity was suggested, respect prerequisites and allow the student to choose a different path.
 
-The nine foundation tables establish identities, consent, events and estimates; curriculum graphs, event schema versions, evidence joins, retention rules and recommendation algorithms arrive in their owning stages. Current code performs no profiling.
+Stage 4 stores a student-owned, versioned baseline separately from learning events and inferred skill estimates. It shows counts from two original questions per skill. Students who opt in can get a practice suggestion for their lowest-scoring skill. Other suggestions come from the chosen goal. The adaptive event and evidence engine arrives in Stage 10.
 
 ## AI Practice Mode (Stage 11)
 

@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: SmartPrep AI Stage 3 API
-  version: 0.3.0
+  title: SmartPrep AI Stage 4 API
+  version: 0.4.0
   description: Local account, profile and service endpoints. Unsafe account requests require the configured browser Origin.
 servers:
-  - url: http://127.0.0.1:8081
+  - url: http://127.0.0.1:8082
 paths:
   /api/v1/health/live:
     get:
@@ -20,7 +20,7 @@ paths:
                 properties:
                   status: {const: ok}
                   service: {const: smartprep-api}
-                  stage: {const: 3}
+                  stage: {const: 4}
   /api/v1/health/ready:
     get:
       operationId: readiness
@@ -47,7 +47,7 @@ paths:
                 type: object
                 required: [stage, budget, features]
                 properties:
-                  stage: {const: 3}
+                  stage: {const: 4}
                   budget: {const: local-first}
                   features:
                     type: object
@@ -203,6 +203,72 @@ paths:
         - {name: state, in: query, schema: {type: string}}
       responses:
         '302': {description: Local account page with a new session or a sign-in failure message.}
+  /api/v1/onboarding:
+    get:
+      operationId: studentOnboarding
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: "Current student setup, assessment and recommendation state."}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/onboarding/setup:
+    put:
+      operationId: saveLearningSetup
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [language, goal, experience]
+              properties:
+                language: {enum: [python, cpp, java]}
+                goal: {enum: [fundamentals, dsa, interviews]}
+                experience: {enum: [new, some, regular]}
+      responses:
+        '200': {description: Saved learning setup and assessment state.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/onboarding/assessment:
+    post:
+      operationId: scoreBaseline
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [assessment_id, answers]
+              properties:
+                assessment_id: {type: string, format: uuid}
+                answers:
+                  type: object
+                  description: One zero-based choice index for each question ID returned by onboarding.
+                  additionalProperties: {type: integer, minimum: 0, maximum: 3}
+      responses:
+        '200': {description: Scored baseline and explanation for each answer.}
+        '409': {description: Assessment changed or attempt already submitted with different answers.}
+        default: {$ref: '#/components/responses/AccountError'}
+  /api/v1/onboarding/retake:
+    post:
+      operationId: restartBaseline
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [assessment_id]
+              properties:
+                assessment_id: {type: string, format: uuid}
+      responses:
+        '200': {description: Saved setup with a baseline ready to take.}
+        '409': {description: Assessment changed.}
+        default: {$ref: '#/components/responses/AccountError'}
 components:
   requestBodies:
     Credentials:
@@ -224,7 +290,7 @@ components:
     sessionCookie:
       type: apiKey
       in: cookie
-      name: smartprep_session
+      name: smartprep_stage4_session
   schemas:
     Readiness:
       type: object

@@ -19,7 +19,15 @@ from .auth import (
     require_session,
     revoke_sessions,
 )
-from .models import LearningConsent, LearningEvent, SkillEstimate, Submission, User, now
+from .models import (
+    LearningConsent,
+    LearningEvent,
+    SkillEstimate,
+    StudentOnboarding,
+    Submission,
+    User,
+    now,
+)
 
 EMAIL = re.compile(r"[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+")
 PASSWORD_METHOD = "scrypt:32768:8:1"
@@ -209,6 +217,7 @@ def export_data():
         else None,
         learning_events=owned_rows(LearningEvent),
         skill_estimates=owned_rows(SkillEstimate),
+        baseline_assessment=next(iter(owned_rows(StudentOnboarding)), None),
         submissions=owned_rows(Submission),
     )
     response.headers["Content-Disposition"] = 'attachment; filename="smartprep-account.json"'
@@ -226,7 +235,7 @@ def owned_rows(model):
 @auth.post("/reset-learning")
 @require_session()
 def reset_learning():
-    for model in (LearningEvent, SkillEstimate):
+    for model in (LearningEvent, SkillEstimate, StudentOnboarding):
         g.db.execute(delete(model).where(model.user_id == g.account.id))
     consent = g.db.get(LearningConsent, g.account.id)
     if consent:

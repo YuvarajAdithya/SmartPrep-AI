@@ -7,7 +7,7 @@ from redis.exceptions import ConnectionError
 from smartprep.github import exchange
 from smartprep.models import AuthSession, LearningEvent, User
 
-ORIGIN = {"Origin": "https://127.0.0.1:8081"}
+ORIGIN = {"Origin": "https://127.0.0.1:8082"}
 PASSWORD = "stage-three test password"
 
 
@@ -28,16 +28,16 @@ def test_registration_session_rotation_and_csrf(app, client):
     assert response.json["user"]["role"] == "student"
     cookie = response.headers["Set-Cookie"]
     assert all(value in cookie for value in ("Secure", "HttpOnly", "SameSite=Lax", "Path=/"))
-    original = client.get_cookie("smartprep_session").value
+    original = client.get_cookie("smartprep_stage4_session").value
     assert request(client, "register", body=credentials).status_code == 409
     assert request(client, "logout").status_code == 403
     assert request(client, "login", body=credentials).status_code == 200
-    assert client.get_cookie("smartprep_session").value != original
+    assert client.get_cookie("smartprep_stage4_session").value != original
     with app.extensions["db_sessions"]() as db:
         assert all(row.id_hash != original for row in db.query(AuthSession))
         assert db.query(User).one().password_hash.startswith("scrypt:")
     old_client = app.test_client()
-    old_client.set_cookie("smartprep_session", original)
+    old_client.set_cookie("smartprep_stage4_session", original)
     assert old_client.get("/api/v1/auth/me").status_code == 401
     assert client.get("/api/v1/auth/admin").status_code == 403
 
@@ -166,7 +166,7 @@ def test_provider_exchange_requests_only_identity_and_verified_email(app):
         if request.url.host == "github.com":
             posted = parse_qs(request.content.decode())
             assert posted["code_verifier"] == ["fixture-verifier"]
-            assert posted["redirect_uri"] == ["https://127.0.0.1:8081/api/v1/auth/github/callback"]
+            assert posted["redirect_uri"] == ["https://127.0.0.1:8082/api/v1/auth/github/callback"]
             return httpx.Response(200, json={"access_token": "fixture-access-token"})
         assert request.headers["Authorization"] == "Bearer fixture-access-token"
         if request.url.path == "/user":

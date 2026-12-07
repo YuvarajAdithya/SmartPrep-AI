@@ -144,6 +144,24 @@ class LearningConsent(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
+class StudentOnboarding(Base):
+    __tablename__ = "student_onboarding"
+    __table_args__ = (
+        CheckConstraint("language IN ('python','cpp','java')", name="ck_onboarding_language"),
+        CheckConstraint("goal IN ('fundamentals','dsa','interviews')", name="ck_onboarding_goal"),
+        CheckConstraint("experience IN ('new','some','regular')", name="ck_onboarding_experience"),
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    language: Mapped[str] = mapped_column(String(12))
+    goal: Mapped[str] = mapped_column(String(20))
+    experience: Mapped[str] = mapped_column(String(20))
+    assessment_id: Mapped[str] = mapped_column(String(36), default=new_id)
+    question_version: Mapped[str] = mapped_column(String(20))
+    result: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+
+
 class LearningEvent(Base):
     __tablename__ = "learning_events"
     __table_args__ = (

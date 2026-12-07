@@ -20,7 +20,7 @@ python scripts/init_local_env.py
 .\scripts\stack.ps1 -Action stop -AI
 ```
 
-Open http://127.0.0.1:8081. Readiness is at `/api/v1/health/ready`. MySQL and Redis have no published ports. The Stage 3 API loopback port is 5001. Startup builds images and waits for health. After a Windows/WSL shutdown, run it again. The environment generator preserves existing credentials. Keep `.env` private and use the separate Stage 3 volumes.
+Open http://127.0.0.1:8082. Readiness is at `/api/v1/health/ready`. MySQL and Redis have no published ports. The Stage 3 API loopback port is 5002. Startup builds images and waits for health. After a Windows/WSL shutdown, run it again. The environment generator preserves existing credentials. Keep `.env` private and use the separate Stage 3 volumes.
 
 On Linux with Docker, equivalent commands are `docker compose config --quiet`, `docker compose up --build -d --wait` and `docker compose stop`. The Windows wrapper falls back to WSL when native Docker is absent.
 

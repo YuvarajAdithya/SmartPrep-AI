@@ -6,7 +6,7 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -24,7 +24,7 @@ def test_migration_roundtrip_and_model_drift(migrated_url):
     command.downgrade(config, "base")
     assert inspect(engine).get_table_names() == ["alembic_version"]
     command.upgrade(config, "head")
-    assert len(inspect(engine).get_table_names()) == 10
+    assert len(inspect(engine).get_table_names()) == 11
     engine.dispose()
 
 
@@ -38,6 +38,30 @@ def test_mysql_migration_sql_compiles_without_server(monkeypatch):
     assert "FOREIGN KEY(problem_version_id)" in sql
     assert "ck_submission_verdict" in sql
     assert "JSON" in sql
+
+
+def test_stage3_account_survives_onboarding_migration(migrated_url):
+    config = Config(str(BACKEND / "alembic.ini"))
+    command.downgrade(config, "0002_accounts")
+    engine = create_engine(migrated_url)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO users (id, email, role, active, created_at, display_name) "
+                "VALUES ('old-id', 'learner@example.test', 'student', TRUE, "
+                "CURRENT_TIMESTAMP, 'Sam')"
+            )
+        )
+    command.upgrade(config, "head")
+    with engine.connect() as connection:
+        assert (
+            connection.execute(
+                text("SELECT display_name FROM users WHERE id='old-id'")
+            ).scalar_one()
+            == "Sam"
+        )
+    assert "student_onboarding" in inspect(engine).get_table_names()
+    engine.dispose()
 
 
 def test_unique_email_and_role_constraint(app):

@@ -9,7 +9,7 @@ def test_liveness_does_not_need_dependencies(monkeypatch):
     app = create_app({"TESTING": True})
     response = app.test_client().get("/api/v1/health/live")
     assert response.status_code == 200
-    assert response.json == {"status": "ok", "service": "smartprep-api", "stage": 3}
+    assert response.json == {"status": "ok", "service": "smartprep-api", "stage": 4}
 
 
 def test_readiness_checks_migrations_and_redis(client):

@@ -16,7 +16,7 @@ from .auth import TOKEN, auth, cookie_secure, database, digest, issue_session, l
 from .models import LearningConsent, User
 
 CALLBACK = "/api/v1/auth/github/callback"
-STATE_COOKIE = "smartprep_oauth_state"
+STATE_COOKIE = "smartprep_stage4_oauth_state"
 
 
 def enabled():
