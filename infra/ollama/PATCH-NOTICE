@@ -1,0 +1,18 @@
+SmartPrep Stage 1 CPU-only Ollama runtime (Linux amd64)
+
+Ollama v0.40.18 is built from the official, SHA-256-pinned source archive.
+The Go module golang.org/x/net is updated from v0.61.0 to v0.62.0 to fix
+CVE-2026-78661 and CVE-2026-97045. golang.org/x/crypto is updated to
+v0.59.0 for GO-2026-5932. Go 1.26.11 fixes CVE-2026-97054.
+The resulting module manifest and checksums are retained
+in /usr/share/doc/ollama/go.mod and go.sum. The Go toolchain archive is
+also SHA-256 pinned. Module downloads use Go's checksum verification.
+
+The CPU libraries and their license notices come from the pinned official
+Ollama image. CUDA, MLX GPU and Vulkan payloads are absent from the final
+image. GPU acceleration is not supported by this Stage 1 image. Model
+data remains in the existing named volume. Cloud features are disabled.
+
+This is a project-maintained security patch, not an unmodified upstream
+release. Runtime version: 0.40.18-smartprep1. Upgrade and rescan when
+adopting a newer upstream release; retain the complete image scan reports.

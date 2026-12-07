@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "purpose": "Reference metadata only; no third-party problem content imported",
+  "identity_reviewed_on": "2026-11-23",
+  "sources": [
+    {"key":"striver_a2z","name":"Striver's A2Z DSA Sheet","kind":"sheet","canonical_url":"https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet","rights_status":"link_only","problem_review_status":"not_started","free_resource_filter_required":true},
+    {"key":"leetcode_study_plans","name":"LeetCode Study Plans","kind":"study_plan","canonical_url":"https://leetcode.com/studyplan/","rights_status":"link_only","problem_review_status":"not_started","free_resource_filter_required":true},
+    {"key":"codewithharry","name":"CodeWithHarry","kind":"tutorial","canonical_url":"https://www.codewithharry.com/courses","rights_status":"link_only","problem_review_status":"not_started","free_resource_filter_required":true},
+    {"key":"apna_college","name":"Apna College","kind":"tutorial","canonical_url":"https://www.apnacollege.in/all-courses","rights_status":"link_only","problem_review_status":"not_started","free_resource_filter_required":true}
+  ]
+}

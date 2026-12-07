@@ -1,0 +1,114 @@
+openapi: 3.1.0
+info:
+  title: SmartPrep AI Stage 1 API
+  version: 0.1.0
+  description: Foundation endpoints only; no account issuance, judging or mentoring routes.
+servers:
+  - url: http://127.0.0.1:5000
+paths:
+  /api/v1/health/live:
+    get:
+      operationId: liveness
+      responses:
+        '200':
+          description: Process is responding; independent of dependencies.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, stage]
+                properties:
+                  status: {const: ok}
+                  service: {const: smartprep-api}
+                  stage: {const: 1}
+  /api/v1/health/ready:
+    get:
+      operationId: readiness
+      responses:
+        '200':
+          description: Required schema revision and Redis are ready.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Readiness'}
+        '503':
+          description: Database, migration revision or Redis is unavailable.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Readiness'}
+  /api/v1/capabilities:
+    get:
+      operationId: capabilities
+      responses:
+        '200':
+          description: Honest current feature availability.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stage, budget, features]
+                properties:
+                  stage: {const: 1}
+                  budget: {const: local-first}
+                  features:
+                    type: object
+                    additionalProperties: {type: string}
+  /api/v1/auth/me:
+    get:
+      operationId: currentUser
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: Identity from a valid stored session; issuance is not implemented.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    type: object
+                    required: [id, role]
+                    properties:
+                      id: {type: string, format: uuid}
+                      role: {enum: [student, admin]}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '503':
+          description: Auth storage is unconfigured.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: smartprep_session
+  schemas:
+    Readiness:
+      type: object
+      required: [status, checks]
+      properties:
+        status: {enum: [ready, not_ready]}
+        checks:
+          type: object
+          required: [database, redis]
+          properties:
+            database: {enum: [ready, unavailable]}
+            redis: {enum: [ready, unavailable]}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            request_id: {type: string, format: uuid}
+  responses:
+    Unauthorized:
+      description: Missing, unknown, expired, revoked session or inactive user.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}

@@ -1,0 +1,17 @@
+export const stages = [
+  "Architecture, requirements and repository setup",
+  "Frontend foundation and design system",
+  "Backend foundation, database and authentication",
+  "Student onboarding and assessment",
+  "Programming fundamentals and curriculum",
+  "DSA curriculum, patterns and verified content",
+  "Coding workspace",
+  "Secure code execution and judging",
+  "Local AI coding mentor",
+  "Student Learning Intelligence Engine",
+  "AI Practice Mode",
+  "Learning roadmaps, revision and engagement",
+  "Analytics and interview preparation",
+  "Complete administration and content operations",
+  "System integration, testing and deployment",
+];

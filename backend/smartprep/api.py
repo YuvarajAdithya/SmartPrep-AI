@@ -1,0 +1,51 @@
+from flask import Blueprint, current_app, jsonify
+from sqlalchemy import text
+
+api = Blueprint("api", __name__)
+
+
+@api.get("/health/live")
+def live():
+    return jsonify(status="ok", service="smartprep-api", stage=1)
+
+
+@api.get("/health/ready")
+def ready():
+    checks = {}
+    engine = current_app.extensions["db_engine"]
+    try:
+        if engine is None:
+            raise RuntimeError("Database not configured")
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+            revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
+            if revision != "0001_foundation":
+                raise RuntimeError("Migration required")
+        checks["database"] = "ready"
+    except Exception:
+        checks["database"] = "unavailable"
+    try:
+        current_app.extensions["redis"].ping()
+        checks["redis"] = "ready"
+    except Exception:
+        checks["redis"] = "unavailable"
+    healthy = all(value == "ready" for value in checks.values())
+    return jsonify(
+        status="ready" if healthy else "not_ready", checks=checks
+    ), 200 if healthy else 503
+
+
+@api.get("/capabilities")
+def capabilities():
+    return jsonify(
+        stage=1,
+        budget="local-first",
+        features={
+            "authentication": "planned_stage_3",
+            "verified_dsa": "planned_stage_6",
+            "judge": "disabled_until_isolation_verified",
+            "ai_mentor": "planned_stage_9",
+            "adaptive_learning": "planned_stage_10",
+            "ai_practice": "planned_stage_11",
+        },
+    )

@@ -1,0 +1,21 @@
+# Supplement compose.yaml. Only use a newly-created disposable test database.
+services:
+  checks:
+    profiles: [checks]
+    build:
+      context: ./backend
+      target: checks
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-smartprep}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}@mysql:3306/${TEST_DATABASE_NAME:?Set disposable TEST_DATABASE_NAME}?charset=utf8mb4
+      REDIS_URL: redis://redis:6379/1
+      RUN_INTEGRATION: '1'
+    networks: [data]
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=64m']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    pids_limit: 128
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}

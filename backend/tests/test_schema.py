@@ -1,0 +1,64 @@
+import io
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.autogenerate import compare_metadata
+from alembic.config import Config
+from alembic.migration import MigrationContext
+from sqlalchemy import create_engine, inspect
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from smartprep.db import Base
+from smartprep.models import LearningConsent, User
+
+BACKEND = Path(__file__).resolve().parents[1]
+
+
+def test_migration_roundtrip_and_model_drift(migrated_url):
+    engine = create_engine(migrated_url)
+    config = Config(str(BACKEND / "alembic.ini"))
+    with engine.connect() as connection:
+        assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
+    command.downgrade(config, "base")
+    assert inspect(engine).get_table_names() == ["alembic_version"]
+    command.upgrade(config, "head")
+    assert len(inspect(engine).get_table_names()) == 10
+    engine.dispose()
+
+
+def test_mysql_migration_sql_compiles_without_server(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "mysql+pymysql://unused:unused@localhost/smartprep")
+    output = io.StringIO()
+    config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
+    command.upgrade(config, "head", sql=True)
+    sql = output.getvalue()
+    assert "CREATE TABLE users" in sql
+    assert "FOREIGN KEY(problem_version_id)" in sql
+    assert "ck_submission_verdict" in sql
+    assert "JSON" in sql
+
+
+def test_unique_email_and_role_constraint(app):
+    with app.extensions["db_sessions"]() as session:
+        session.add(User(email="same@example.test"))
+        session.commit()
+        session.add(User(email="same@example.test"))
+        with pytest.raises(IntegrityError):
+            session.commit()
+        session.rollback()
+        session.add(User(email="other@example.test", role="superuser"))
+        with pytest.raises(IntegrityError):
+            session.commit()
+
+
+def test_personalization_is_opt_in(app):
+    with Session(app.extensions["db_engine"]) as session:
+        user = User(email="private@example.test")
+        session.add(user)
+        session.flush()
+        consent = LearningConsent(user_id=user.id)
+        session.add(consent)
+        session.flush()
+        assert consent.personalized_analysis is False

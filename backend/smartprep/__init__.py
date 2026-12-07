@@ -1,0 +1,78 @@
+import logging
+from uuid import uuid4
+
+from flask import Flask, g, jsonify
+from redis import Redis
+from werkzeug.exceptions import HTTPException
+
+from .config import Settings
+from .db import configure_database
+
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    settings = Settings.from_env()
+    app.config.update(
+        DATABASE_URL=settings.database_url,
+        REDIS_URL=settings.redis_url,
+        MAX_CONTENT_LENGTH=64 * 1024,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=True,
+    )
+    if test_config:
+        app.config.update(test_config)
+    configure_database(app, app.config["DATABASE_URL"])
+    app.extensions["redis"] = Redis.from_url(
+        app.config["REDIS_URL"], socket_connect_timeout=1, socket_timeout=1
+    )
+
+    from .api import api
+    from .auth import auth
+
+    app.register_blueprint(api, url_prefix="/api/v1")
+    app.register_blueprint(auth, url_prefix="/api/v1/auth")
+
+    @app.before_request
+    def request_context():
+        g.request_id = str(uuid4())
+
+    @app.after_request
+    def headers(response):
+        response.headers["X-Request-ID"] = g.request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+        return response
+
+    @app.errorhandler(HTTPException)
+    def http_error(error):
+        response = error.get_response()  # preserve Allow / Retry-After headers
+        response.data = app.json.dumps(
+            {
+                "error": {
+                    "code": error.name.lower().replace(" ", "_"),
+                    "message": error.description,
+                    "request_id": g.request_id,
+                }
+            }
+        )
+        response.content_type = "application/json"
+        return response
+
+    @app.errorhandler(Exception)
+    def internal_error(error):
+        # Never serialize exception messages, SQL parameters, credentials, or student code.
+        logging.getLogger(__name__).error(
+            "request_failed id=%s type=%s", g.request_id, type(error).__name__
+        )
+        return jsonify(
+            error={
+                "code": "internal_error",
+                "message": "Request failed",
+                "request_id": g.request_id,
+            }
+        ), 500
+
+    return app
