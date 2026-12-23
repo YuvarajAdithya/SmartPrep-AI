@@ -14,6 +14,8 @@ from .models import (
     JudgeJob,
     LearningConsent,
     LearningEvent,
+    PracticeAttempt,
+    PracticeExercise,
     ProblemVersion,
     SkillEstimate,
     StudentOnboarding,
@@ -149,6 +151,14 @@ def rebuild(db, user_id):
             )
 
     exercises = {version: name for name, version in JUDGE_VERSIONS.items()}
+    practice_links = {
+        submission_id: row
+        for submission_id, row in db.execute(
+            select(PracticeAttempt.submission_id, PracticeExercise)
+            .join(PracticeExercise, PracticeExercise.id == PracticeAttempt.practice_id)
+            .where(PracticeExercise.user_id == user_id)
+        )
+    }
     scored = {}
     query = (
         select(Submission, JudgeJob)
@@ -173,12 +183,17 @@ def rebuild(db, user_id):
         ):
             continue
         skill = JUDGE_SKILLS[exercise]
+        practice = practice_links.get(submission.id)
+        if practice and practice.content.get("family") != exercise:
+            continue
+        display_exercise = f"ai-practice:{practice.id}" if practice else exercise
         event(
             f"judge:{submission.id}",
             "judge_result",
             "judge",
             {
-                "exercise": exercise,
+                "exercise": display_exercise,
+                "family": exercise,
                 "language": submission.language,
                 "outcome": job.outcome,
                 "skill": skill,

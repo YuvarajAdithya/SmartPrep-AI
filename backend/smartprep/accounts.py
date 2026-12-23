@@ -26,6 +26,8 @@ from .models import (
     JudgeJob,
     LearningConsent,
     LearningEvent,
+    PracticeAttempt,
+    PracticeExercise,
     SkillEstimate,
     StudentOnboarding,
     Submission,
@@ -237,6 +239,23 @@ def export_data():
         workspace_drafts=owned_rows(WorkspaceDraft),
         submissions=owned_rows(Submission),
         judge_runs=[dict(row._mapping) for row in jobs],
+        practice_exercises=[
+            {
+                **row,
+                "content": {
+                    key: value for key, value in row["content"].items() if key != "reference"
+                },
+            }
+            for row in owned_rows(PracticeExercise)
+        ],
+        practice_attempts=[
+            dict(row._mapping)
+            for row in g.db.execute(
+                select(PracticeAttempt.submission_id, PracticeAttempt.practice_id)
+                .join(PracticeExercise, PracticeExercise.id == PracticeAttempt.practice_id)
+                .where(PracticeExercise.user_id == g.account.id)
+            )
+        ],
     )
     response.headers["Content-Disposition"] = 'attachment; filename="smartprep-account.json"'
     return response
@@ -253,6 +272,13 @@ def owned_rows(model):
 @auth.post("/reset-learning")
 @require_session()
 def reset_learning():
+    generated_submissions = (
+        select(PracticeAttempt.submission_id)
+        .join(PracticeExercise, PracticeExercise.id == PracticeAttempt.practice_id)
+        .where(PracticeExercise.user_id == g.account.id)
+    )
+    g.db.execute(delete(Submission).where(Submission.id.in_(generated_submissions)))
+    g.db.execute(delete(PracticeExercise).where(PracticeExercise.user_id == g.account.id))
     for model in (
         LearningEvent,
         SkillEstimate,

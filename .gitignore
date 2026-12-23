@@ -19,6 +19,8 @@ docs/evidence/stage9/
 docs/evidence/stage9-*.log
 docs/evidence/stage10/
 docs/evidence/stage10-*.log
+docs/evidence/stage11/
+docs/evidence/stage11-*.log
 *.db
 *.egg-info/
 build/

@@ -11,6 +11,7 @@ class ProviderUnavailable(RuntimeError):
 
 class MentorProvider(Protocol):
     def generate(self, prompt: str) -> str: ...
+    def generate_json(self, prompt: str, schema: dict) -> str: ...
 
 
 class OllamaProvider:
@@ -22,6 +23,12 @@ class OllamaProvider:
         self.transport = transport
 
     def generate(self, prompt: str) -> str:
+        return self._generate(prompt)
+
+    def generate_json(self, prompt: str, schema: dict) -> str:
+        return self._generate(prompt, schema)
+
+    def _generate(self, prompt: str, schema=None) -> str:
         if not self.model:
             raise ProviderUnavailable("Select and install a local model first")
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 16000:
@@ -42,7 +49,8 @@ class OllamaProvider:
                         "prompt": prompt,
                         "stream": False,
                         "options": {"num_predict": 1024, "num_ctx": 4096},
-                    },
+                    }
+                    | ({"format": schema} if schema is not None else {}),
                 ) as response:
                     response.raise_for_status()
                     body = bytearray()

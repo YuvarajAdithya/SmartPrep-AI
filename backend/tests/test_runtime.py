@@ -33,7 +33,7 @@ def test_real_mysql_migration_and_constraints():
     with engine.connect() as connection:
         assert (
             connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
-            == "0009_learning_intelligence"
+            == "0010_ai_practice"
         )
         assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
         transaction = connection.get_transaction()
@@ -58,6 +58,57 @@ def test_real_redis_roundtrip():
     finally:
         redis.delete(key)
         redis.close()
+
+
+@pytest.mark.parametrize("operation", ["reset", "delete"])
+def test_real_mysql_practice_cleanup(operation):
+    from test_workspace import ORIGIN, register
+
+    from smartprep import create_app
+    from smartprep.judge_catalog import JUDGE_VERSIONS
+    from smartprep.practice_content import fallback, fingerprint
+
+    app = create_app({"DATABASE_URL": os.environ["DATABASE_URL"], "TESTING": True})
+    client = app.test_client()
+    email = f"practice-db-{uuid4()}@example.test"
+    csrf = register(client, email)
+    headers = {**ORIGIN, "X-CSRF-Token": csrf}
+    try:
+        with app.extensions["db_sessions"].begin() as db:
+            user = db.query(models.User).filter_by(email=email).one()
+            content = fallback("first-repeat")
+            exercise = models.PracticeExercise(
+                user_id=user.id,
+                origin="fallback",
+                content=content,
+                content_hash=fingerprint(content),
+                selection_reason="Database test",
+            )
+            submission = models.Submission(
+                user_id=user.id,
+                problem_version_id=JUDGE_VERSIONS["first-repeat"],
+                idempotency_key=str(uuid4()),
+                language="python",
+            )
+            db.add_all([exercise, submission])
+            db.flush()
+            exercise_id, submission_id = exercise.id, submission.id
+            db.add(models.JudgeJob(submission_id=submission_id, source="pass", samples_only=False))
+            db.add(models.PracticeAttempt(submission_id=submission_id, practice_id=exercise_id))
+        if operation == "reset":
+            response = client.post("/api/v1/auth/reset-learning", headers=headers)
+        else:
+            response = client.delete(
+                "/api/v1/auth/profile", headers=headers, json={"confirm": "DELETE"}
+            )
+        assert response.status_code == 200
+        with app.extensions["db_sessions"]() as db:
+            assert db.get(models.PracticeExercise, exercise_id) is None
+            assert db.get(models.Submission, submission_id) is None
+            assert db.get(models.PracticeAttempt, submission_id) is None
+    finally:
+        client.delete("/api/v1/auth/profile", headers=headers, json={"confirm": "DELETE"})
+        app.extensions["db_engine"].dispose()
 
 
 def test_real_mysql_constraints_and_unicode():

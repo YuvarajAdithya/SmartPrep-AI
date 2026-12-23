@@ -65,6 +65,7 @@ def create_app(test_config=None):
     from .mentor_api import mentor
     from .onboarding import onboarding
     from .operator import register_commands
+    from .practice_api import practice
     from .workspace import workspace
 
     app.register_blueprint(api, url_prefix="/api/v1")
@@ -74,6 +75,7 @@ def create_app(test_config=None):
     app.register_blueprint(dsa, url_prefix="/api/v1/dsa")
     app.register_blueprint(judge, url_prefix="/api/v1/judge")
     app.register_blueprint(learning, url_prefix="/api/v1/learning")
+    app.register_blueprint(practice, url_prefix="/api/v1/practice")
     app.register_blueprint(mentor, url_prefix="/api/v1/mentor")
     app.register_blueprint(broker, url_prefix="/internal/judge")
     app.register_blueprint(workspace, url_prefix="/api/v1/workspace")

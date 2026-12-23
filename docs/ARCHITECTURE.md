@@ -53,6 +53,8 @@ Schema constraints cover roles, source rights, modes, hosting, approval, submiss
 
 Stage 10 reconciles student-owned evidence from existing records on refresh. Full judge results have a separate provenance from self-reported external progress and mentor hints. Versioned estimates and deterministic recommendations are stored or derived from this evidence. See [Stage 10](STAGE10.md) for the weighting and reset behavior.
 
+Stage 11 adds student-owned, immutable practice scenarios. Structured local drafts are validated against reviewed references and independent oracles. Practice attempts reuse the existing versioned judge contracts and link to the originating scenario. See [Stage 11](STAGE11.md) for the supported families and validation limits.
+
 ## Decisions
 
 1. **Modular Flask factory:** test instances receive explicit settings; extensions are initialized per application. No database creation or network calls occur on import.

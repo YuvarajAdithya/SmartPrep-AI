@@ -12,7 +12,7 @@ from .accounts import data
 from .auth import check_origin, database, require_session
 from .judge_catalog import JUDGE_VERSIONS
 from .judge_queue import cancel, claim, enqueue, finish, lease_is_active
-from .models import JudgeJob, Submission
+from .models import JudgeJob, PracticeAttempt, Submission
 
 judge = Blueprint("judge", __name__)
 broker = Blueprint("judge_broker", __name__)
@@ -61,7 +61,10 @@ def history():
     rows = g.db.execute(
         select(Submission, JudgeJob)
         .join(JudgeJob, JudgeJob.submission_id == Submission.id)
-        .where(Submission.user_id == g.user_id)
+        .where(
+            Submission.user_id == g.user_id,
+            Submission.id.not_in(select(PracticeAttempt.submission_id)),
+        )
         .order_by(Submission.created_at.desc(), Submission.id.desc())
         .limit(30)
     )

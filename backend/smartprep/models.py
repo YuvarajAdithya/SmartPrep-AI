@@ -266,3 +266,27 @@ class SkillEstimate(Base):
     evidence_count: Mapped[int] = mapped_column(Integer, default=0)
     algorithm_version: Mapped[str] = mapped_column(String(32))
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class PracticeExercise(Base):
+    __tablename__ = "practice_exercises"
+    __table_args__ = (CheckConstraint("origin IN ('ai','fallback')", name="ck_practice_origin"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    origin: Mapped[str] = mapped_column(String(16))
+    fallback_reason: Mapped[str | None] = mapped_column(String(32))
+    model: Mapped[str | None] = mapped_column(String(128))
+    content: Mapped[dict] = mapped_column(JSON)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    selection_reason: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class PracticeAttempt(Base):
+    __tablename__ = "practice_attempts"
+    submission_id: Mapped[str] = mapped_column(
+        ForeignKey("submissions.id", ondelete="CASCADE"), primary_key=True
+    )
+    practice_id: Mapped[str] = mapped_column(
+        ForeignKey("practice_exercises.id", ondelete="CASCADE"), index=True
+    )

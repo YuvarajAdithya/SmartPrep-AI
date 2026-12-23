@@ -9,7 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / "docs/evidence/stage10"
+EVIDENCE = ROOT / "docs/evidence/stage11"
 
 
 def main():
@@ -171,7 +171,7 @@ def main():
                 == "survived_restart"
             )
             revision = sql(f"SELECT version_num FROM `{restored}`.alembic_version;")
-            assert revision == "0009_learning_intelligence"
+            assert revision == "0010_ai_practice"
             return "Backup restored into a separate empty database; row and schema revision match."
 
         record("mysql-backup-restore", backup_restore)

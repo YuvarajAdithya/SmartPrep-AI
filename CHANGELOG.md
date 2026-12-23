@@ -1,5 +1,14 @@
 # SmartPrep AI stage history
 
+## Stage 11 · AI Practice Mode
+
+- Added locally generated, validated original practice scenarios for adjacent comparisons and repeated values.
+- Added structured Ollama drafts, independent oracle checks, common-mistake checks and verified fallbacks.
+- Connected practice submissions to the existing judge contracts and linked results to consented learning evidence.
+- Added the practice editor, history, reference reveal, account export and reset support.
+
+[Stage 11 details and verification](docs/STAGE11.md)
+
 ## Stage 10 · Student Learning Intelligence Engine
 
 - Added opt-in learning profiles that reconcile baseline, lesson, external practice and full judge evidence.

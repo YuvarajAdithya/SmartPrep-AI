@@ -1,11 +1,78 @@
 openapi: 3.1.0
 info:
-  title: SmartPrep AI Stage 10 API
-  version: 0.10.0
+  title: SmartPrep AI Stage 11 API
+  version: 0.11.0
   description: Local account, profile and service endpoints. Unsafe account requests require the configured browser Origin.
 servers:
   - url: http://127.0.0.1:8086
 paths:
+  /api/v1/practice:
+    get:
+      operationId: listPractice
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Recent student practice and judge availability.}
+        '401': {description: Student session required.}
+    post:
+      operationId: generatePractice
+      description: Create a validated original scenario or a verified fallback.
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [focus]
+              additionalProperties: false
+              properties:
+                focus: {type: string, enum: [auto, control, sequences]}
+      responses:
+        '201': {description: Validated practice created.}
+        '400': {description: Invalid focus.}
+        '401': {description: Student session required.}
+  /api/v1/practice/{practice_id}:
+    parameters:
+      - {name: practice_id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: readPractice
+      security: [{sessionCookie: []}]
+      parameters:
+        - {name: language, in: query, schema: {type: string, enum: [python, cpp, java]}}
+      responses:
+        '200': {description: "Exercise, public examples, starter and attempts."}
+        '404': {description: Practice not found.}
+  /api/v1/practice/{practice_id}/submit:
+    parameters:
+      - {name: practice_id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: submitPractice
+      security: [{sessionCookie: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [language, source, key]
+              additionalProperties: false
+              properties:
+                language: {type: string, enum: [python, cpp, java]}
+                source: {type: string, maxLength: 8192}
+                key: {type: string, format: uuid}
+      responses:
+        '202': {description: Full judge submission queued.}
+        '400': {description: Invalid submission.}
+        '503': {description: Local judge offline.}
+  /api/v1/practice/{practice_id}/reference:
+    parameters:
+      - {name: practice_id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: practiceReference
+      security: [{sessionCookie: []}]
+      responses:
+        '200': {description: Python reference after an accepted full submission.}
+        '409': {description: An accepted submission is required.}
   /api/v1/learning:
     get:
       operationId: learningProfile

@@ -12,7 +12,7 @@ def judge_status():
 
 @api.get("/health/live")
 def live():
-    return jsonify(status="ok", service="smartprep-api", stage=10)
+    return jsonify(status="ok", service="smartprep-api", stage=11)
 
 
 @api.get("/health/ready")
@@ -25,7 +25,7 @@ def ready():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
             revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
-            if revision != "0009_learning_intelligence":
+            if revision != "0010_ai_practice":
                 raise RuntimeError("Migration required")
         checks["database"] = "ready"
     except Exception:
@@ -44,7 +44,7 @@ def ready():
 @api.get("/capabilities")
 def capabilities():
     return jsonify(
-        stage=10,
+        stage=11,
         budget="local-first",
         features={
             "authentication": "local_accounts",
@@ -55,6 +55,6 @@ def capabilities():
             "judge": judge_status(),
             "ai_mentor": "local_workspace_mentor",
             "adaptive_learning": "student_evidence_profiles",
-            "ai_practice": "planned_stage_11",
+            "ai_practice": "validated_original_scenarios",
         },
     )
