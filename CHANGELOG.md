@@ -6,6 +6,7 @@
 - Added structured Ollama drafts, independent oracle checks, common-mistake checks and verified fallbacks.
 - Connected practice submissions to the existing judge contracts and linked results to consented learning evidence.
 - Added the practice editor, history, reference reveal, account export and reset support.
+- Updated the production browser check to verify the generation response and allow for local model latency.
 
 [Stage 11 details and verification](docs/STAGE11.md)
 

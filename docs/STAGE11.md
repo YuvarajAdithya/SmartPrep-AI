@@ -30,3 +30,4 @@ The API provides `GET/POST /api/v1/practice`, `GET /api/v1/practice/{id}`, `POST
 - Python lint and formatting, OpenAPI validation and route inventory passed.
 - Initial free-form model responses failed JSON parsing. Structured output resolved this for the tested model. The export and OpenAPI checks also caught errors that were corrected.
 - The separate isolated judge was not running during local verification. Queue linking and accepted-result handling were tested with simulated verdicts. The live judge path requires the Stage 8 environment.
+- The first GitHub runtime run timed out on the practice page assertion. The browser test now checks the generation response and allows for model latency. The full local production browser suite passed 17 tests with 1 judge-dependent test skipped.
