@@ -61,6 +61,7 @@ def create_app(test_config=None):
     from .curriculum import curriculum
     from .dsa import dsa
     from .judge_api import broker, judge
+    from .learning_api import learning
     from .mentor_api import mentor
     from .onboarding import onboarding
     from .operator import register_commands
@@ -72,6 +73,7 @@ def create_app(test_config=None):
     app.register_blueprint(curriculum, url_prefix="/api/v1/curriculum")
     app.register_blueprint(dsa, url_prefix="/api/v1/dsa")
     app.register_blueprint(judge, url_prefix="/api/v1/judge")
+    app.register_blueprint(learning, url_prefix="/api/v1/learning")
     app.register_blueprint(mentor, url_prefix="/api/v1/mentor")
     app.register_blueprint(broker, url_prefix="/internal/judge")
     app.register_blueprint(workspace, url_prefix="/api/v1/workspace")

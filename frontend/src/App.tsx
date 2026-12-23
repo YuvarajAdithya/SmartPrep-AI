@@ -6,6 +6,7 @@ import Onboarding from "./Onboarding";
 import Curriculum from "./Curriculum";
 import VerifiedDsa from "./VerifiedDsa";
 import Workspace from "./Workspace";
+import LearningIntelligence from "./LearningIntelligence";
 
 function Roadmap() {
   return (
@@ -13,11 +14,11 @@ function Roadmap() {
       <h2>Project roadmap</h2>
       <ol>
         {stages.map((name, i) => (
-          <li key={name} aria-current={i === 8 ? "step" : undefined}>
+          <li key={name} aria-current={i === 9 ? "step" : undefined}>
             <span className="index">{String(i + 1).padStart(2, "0")}</span>
             <span>{name}</span>
             <small>
-              {i < 8 ? "Verified" : i === 8 ? "Under review" : "Planned"}
+              {i < 9 ? "Verified" : i === 9 ? "Under review" : "Planned"}
             </small>
           </li>
         ))}
@@ -47,6 +48,7 @@ function StudentWorkspace() {
           <a href="#account">Open your account</a>
           <a href="#dsa">Open verified DSA practice</a>
           <a href="#workspace">Open coding workspace</a>
+          <a href="#insights">Open learning insights</a>
           <a className="action" href="#fundamentals">
             Browse fundamentals
           </a>
@@ -82,9 +84,10 @@ function readView() {
   if (hash === "#admin") return "admin";
   if (hash === "#account") return "account";
   if (hash === "#onboarding") return "onboarding";
-  if (hash === "#fundamentals") return "fundamentals";
+  if (hash === "#fundamentals" || hash.startsWith("#fundamentals?lesson=")) return "fundamentals";
   if (hash === "#dsa") return "dsa";
   if (hash === "#workspace") return "workspace";
+  if (hash === "#insights") return "insights";
   if (["", "#student", "#main", "#foundation", "#roadmap"].includes(hash))
     return "student";
   return "missing";
@@ -115,7 +118,7 @@ export default function App() {
                   ? "Verified DSA practice"
                   : view === "workspace"
                     ? "Coding workspace"
-                    : "Page unavailable") + " · SmartPrep AI";
+                    : view === "insights" ? "Learning insights" : "Page unavailable") + " · SmartPrep AI";
     if (window.location.hash === "#roadmap")
       document.getElementById("roadmap")?.scrollIntoView();
     else if (window.location.hash) main.current?.focus();
@@ -175,6 +178,8 @@ export default function App() {
           <VerifiedDsa />
         ) : view === "workspace" ? (
           <Workspace />
+        ) : view === "insights" ? (
+          <LearningIntelligence />
         ) : (
           <Panel title="Workspace unavailable">
             <h1>Page not found</h1>

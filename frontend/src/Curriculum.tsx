@@ -185,6 +185,7 @@ export default function Curriculum() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState(0);
   const [feedback, setFeedback] = useState<QuizResult | null>(null);
+  const [suggestion, setSuggestion] = useState("");
   const [refresh, setRefresh] = useState(0);
   const detail = useRef<HTMLDivElement>(null);
 
@@ -226,8 +227,19 @@ export default function Curriculum() {
     let active = true;
     setPending(true);
     load<Track>("/" + language)
-      .then((result) => {
-        if (active) setTrack(result);
+      .then(async (result) => {
+        if (!active) return;
+        setTrack(result);
+        const requested = new URLSearchParams(window.location.hash.split("?")[1]).get("lesson");
+        const target = result.lessons.find((item) => item.id === requested);
+        const module = target?.status === "locked"
+          ? result.lessons.find((item) => item.status === "available" || item.status === "in_progress")
+          : target;
+        setSuggestion(target?.status === "locked" ? `Complete the earlier lessons to reach ${target.title}.` : "");
+        if (module) {
+          const detail = await load<Lesson>(`/${language}/${module.id}`);
+          if (active) setLesson(detail);
+        }
       })
       .catch((problem) => {
         if (active) failure(problem);
@@ -326,6 +338,7 @@ export default function Curriculum() {
                   onChange={(event) => {
                     setLesson(null);
                     setFeedback(null);
+                    setSuggestion("");
                     setError("");
                     setLanguage(event.target.value);
                   }}
@@ -346,6 +359,7 @@ export default function Curriculum() {
             </div>
           )}
           {pending && !chosenTrack && <p role="status">Loading curriculum…</p>}
+          {suggestion && <p role="status">{suggestion}</p>}
           {chosenTrack && (
             <div className="course-layout grid gap-5">
               <Panel title={chosenTrack.title + " lessons"}>

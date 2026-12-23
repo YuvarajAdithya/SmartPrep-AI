@@ -51,6 +51,8 @@ Nine initial tables are implemented, plus Alembic's revision table. IDs use UUID
 
 Schema constraints cover roles, source rights, modes, hosting, approval, submission states and verdicts, deduplication and bounded skill scores. Stage 8 adds durable judge job state linked to the existing submission record. Stage 10 owns evidence-based updates to the skill profile and consent-controlled adaptive recommendations.
 
+Stage 10 reconciles student-owned evidence from existing records on refresh. Full judge results have a separate provenance from self-reported external progress and mentor hints. Versioned estimates and deterministic recommendations are stored or derived from this evidence. See [Stage 10](STAGE10.md) for the weighting and reset behavior.
+
 ## Decisions
 
 1. **Modular Flask factory:** test instances receive explicit settings; extensions are initialized per application. No database creation or network calls occur on import.

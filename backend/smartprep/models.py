@@ -177,6 +177,10 @@ class LearningConsent(Base):
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     personalized_analysis: Mapped[bool] = mapped_column(Boolean, default=False)
+    teaching_style: Mapped[str] = mapped_column(
+        String(16), default="guided", server_default="guided"
+    )
+    reset_at: Mapped[datetime | None] = mapped_column(DateTime)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 

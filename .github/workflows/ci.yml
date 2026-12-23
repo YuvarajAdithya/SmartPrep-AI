@@ -1,4 +1,4 @@
-name: Stage 9 checks
+name: Stage 10 checks
 on:
   push:
   pull_request:
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: stage9-${{ github.ref }}
+  group: stage10-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   unit-and-browser:
@@ -71,6 +71,7 @@ jobs:
           TEST_DATABASE_NAME=smartprep_check_build_only docker compose -f compose.yaml -f compose.checks.yaml --profile checks build checks
           python scripts/runtime_acceptance.py
           python scripts/account_acceptance.py
+          python scripts/learning_acceptance.py
       - name: Browser against the production containers
         working-directory: frontend
         env:

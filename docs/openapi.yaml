@@ -1,11 +1,74 @@
 openapi: 3.1.0
 info:
-  title: SmartPrep AI Stage 9 API
-  version: 0.9.0
+  title: SmartPrep AI Stage 10 API
+  version: 0.10.0
   description: Local account, profile and service endpoints. Unsafe account requests require the configured browser Origin.
 servers:
   - url: http://127.0.0.1:8086
 paths:
+  /api/v1/learning:
+    get:
+      operationId: learningProfile
+      description: Read the student's stored learning profile and preferences.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Learning profile, including whether analysis is enabled.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LearningProfile'}
+        '401': {description: Student session required.}
+  /api/v1/learning/refresh:
+    post:
+      operationId: refreshLearningProfile
+      description: Reconcile derived evidence with current student records when enabled.
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Refreshed profile.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LearningProfile'}
+        '401': {description: Student session required.}
+        '403': {description: Request could not be authorized.}
+  /api/v1/learning/preferences:
+    put:
+      operationId: updateLearningPreferences
+      description: Change personalization consent or teaching style.
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                personalized_analysis: {type: boolean}
+                teaching_style: {type: string, enum: [concise, guided, detailed]}
+      responses:
+        '200':
+          description: Updated profile.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LearningProfile'}
+        '400': {description: Invalid preference.}
+        '401': {description: Student session required.}
+        '403': {description: Request could not be authorized.}
   /api/v1/mentor:
     post:
       operationId: workspaceMentor
@@ -483,6 +546,39 @@ components:
       in: cookie
       name: smartprep_stage8_session
   schemas:
+    LearningProfile:
+      type: object
+      required: [csrf_token, personalized_analysis, teaching_style, skills, patterns, hints, recommendations, recent]
+      properties:
+        csrf_token: {type: string}
+        personalized_analysis: {type: boolean}
+        teaching_style: {type: string, enum: [concise, guided, detailed]}
+        styles: {type: array, items: {type: string}}
+        skills:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string}
+              label: {type: string}
+              score: {type: integer, minimum: 0, maximum: 100}
+              evidence_count: {type: integer, minimum: 1}
+              algorithm_version: {type: string}
+        patterns:
+          type: array
+          items:
+            type: object
+            properties:
+              outcome: {type: string}
+              count: {type: integer, minimum: 1}
+        hints:
+          type: object
+          properties:
+            requests: {type: integer, minimum: 0}
+            levels: {type: object, additionalProperties: {type: integer}}
+            exercises: {type: array, items: {type: object}}
+        recommendations: {type: array, items: {type: object}}
+        recent: {type: array, items: {type: object}}
     Readiness:
       type: object
       required: [status, checks]

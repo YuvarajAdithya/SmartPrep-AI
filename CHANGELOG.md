@@ -1,5 +1,14 @@
 # SmartPrep AI stage history
 
+## Stage 10 · Student Learning Intelligence Engine
+
+- Added opt-in learning profiles that reconcile baseline, lesson, external practice and full judge evidence.
+- Added versioned skill estimates, recurring error observations, hint-use summaries and evidence-based next steps.
+- Added student-selected teaching styles for the local mentor and a learning insights page.
+- Added a database migration, API contracts and tests for consent, reconciliation and student isolation.
+
+[Stage 10 details and verification](docs/STAGE10.md)
+
 ## Stage 9 · Local AI coding mentor
 
 - Added workspace actions for explanations, likely issues, comparisons, complexity and three levels of hints using local Ollama.

@@ -19,6 +19,7 @@ from .auth import (
     require_session,
     revoke_sessions,
 )
+from .learning_intelligence import clear_intelligence
 from .models import (
     CurriculumProgress,
     ExternalProgress,
@@ -204,6 +205,8 @@ def update_profile():
             g.db.add(consent)
         consent.personalized_analysis = choice
         consent.updated_at = now()
+        if not choice:
+            clear_intelligence(g.db, g.account.id)
     return jsonify(ok=True)
 
 
@@ -220,6 +223,8 @@ def export_data():
         user=profile(g.account),
         consent={
             "personalized_analysis": consent.personalized_analysis,
+            "teaching_style": consent.teaching_style,
+            "reset_at": consent.reset_at,
             "updated_at": consent.updated_at,
         }
         if consent
@@ -258,9 +263,11 @@ def reset_learning():
     ):
         g.db.execute(delete(model).where(model.user_id == g.account.id))
     consent = g.db.get(LearningConsent, g.account.id)
-    if consent:
-        consent.personalized_analysis = False
-        consent.updated_at = now()
+    if consent is None:
+        consent = LearningConsent(user_id=g.account.id, teaching_style="guided")
+        g.db.add(consent)
+    consent.personalized_analysis = False
+    consent.reset_at = consent.updated_at = now()
     return jsonify(ok=True)
 
 
