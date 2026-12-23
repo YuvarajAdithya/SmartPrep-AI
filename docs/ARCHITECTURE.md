@@ -11,7 +11,7 @@ flowchart LR
   Queue --> Worker[Celery maintenance worker]
   Broker[Host judge broker] -->|Authenticated loopback| API
   Broker -->|Private virtio channel| Judge[Offline KVM guest with gVisor]
-  Worker -. stage 9 .-> AI[Local Ollama provider]
+  API --> AI[Local Ollama provider]
   DB -. evidence .-> Learning[Stage 10 learning engine]
 ```
 
@@ -24,6 +24,7 @@ Students reach the judge through authenticated workspace routes. The host broker
 | `frontend/src` | Honest application shell, health contract, 15-stage view |
 | `backend/smartprep` | Factory, API blueprints, persistence, session guard, queue wiring |
 | `backend/smartprep/integrations` | Local model protocol and adapter |
+| `backend/smartprep/mentor.py` | Public teaching context, sample traces and source observations |
 | `backend/migrations` | Explicit versioned schema history; never import mutable ORM tables into old migrations |
 | `scripts` | Operator-triggered checks, trusted feasibility probes, queue / AI smoke checks |
 | `infra/judge`, `scripts/judge_runner` | Offline judge provisioning, host bridge and sandbox worker |

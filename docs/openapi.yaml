@@ -1,11 +1,51 @@
 openapi: 3.1.0
 info:
-  title: SmartPrep AI Stage 8 API
-  version: 0.8.0
+  title: SmartPrep AI Stage 9 API
+  version: 0.9.0
   description: Local account, profile and service endpoints. Unsafe account requests require the configured browser Origin.
 servers:
   - url: http://127.0.0.1:8086
 paths:
+  /api/v1/mentor:
+    post:
+      operationId: workspaceMentor
+      description: Request a local teaching response or inspect the current source structure.
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [exercise, language, mode, source]
+              properties:
+                exercise: {enum: [warming-steps, first-repeat]}
+                language: {enum: [python, cpp, java]}
+                mode: {enum: [explain, debug, trace, compare, complexity, inspect, hint]}
+                source: {type: string, maxLength: 8192}
+                hint_level: {type: integer, minimum: 1, maximum: 3}
+      responses:
+        '200':
+          description: Teaching response or deterministic source observations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  answer: {type: string}
+                  analysis: {type: object}
+                  trace: {type: object}
+        '400': {description: Invalid request.}
+        '401': {description: Student session required.}
+        '403': {description: Request denied.}
+        '429': {description: Local inference is busy.}
+        '503': {description: Local model unavailable.}
   /api/v1/health/live:
     get:
       operationId: liveness
@@ -20,7 +60,7 @@ paths:
                 properties:
                   status: {const: ok}
                   service: {const: smartprep-api}
-                  stage: {const: 8}
+                  stage: {const: 9}
   /api/v1/health/ready:
     get:
       operationId: readiness

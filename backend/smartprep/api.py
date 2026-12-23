@@ -12,7 +12,7 @@ def judge_status():
 
 @api.get("/health/live")
 def live():
-    return jsonify(status="ok", service="smartprep-api", stage=8)
+    return jsonify(status="ok", service="smartprep-api", stage=9)
 
 
 @api.get("/health/ready")
@@ -44,7 +44,7 @@ def ready():
 @api.get("/capabilities")
 def capabilities():
     return jsonify(
-        stage=8,
+        stage=9,
         budget="local-first",
         features={
             "authentication": "local_accounts",
@@ -53,7 +53,7 @@ def capabilities():
             "verified_dsa": "reviewed_link_catalog",
             "workspace": "code_editing_and_drafts",
             "judge": judge_status(),
-            "ai_mentor": "planned_stage_9",
+            "ai_mentor": "local_workspace_mentor",
             "adaptive_learning": "planned_stage_10",
             "ai_practice": "planned_stage_11",
         },

@@ -13,11 +13,11 @@ function Roadmap() {
       <h2>Project roadmap</h2>
       <ol>
         {stages.map((name, i) => (
-          <li key={name} aria-current={i === 7 ? "step" : undefined}>
+          <li key={name} aria-current={i === 8 ? "step" : undefined}>
             <span className="index">{String(i + 1).padStart(2, "0")}</span>
             <span>{name}</span>
             <small>
-              {i < 7 ? "Verified" : i === 7 ? "Under review" : "Planned"}
+              {i < 8 ? "Verified" : i === 8 ? "Under review" : "Planned"}
             </small>
           </li>
         ))}

@@ -9,6 +9,7 @@ import {
 import { Panel } from "./components";
 import { journalKey, readJournal, writeJournal } from "./workspaceJournal";
 import JudgePanel from "./JudgePanel";
+import MentorPanel from "./MentorPanel";
 
 const MonacoDraft = lazy(() => import("./MonacoDraft"));
 
@@ -335,6 +336,7 @@ function EditorSession({
           </Suspense>
         )}
       </Panel>
+      <MentorPanel exercise={path.split("/")[1]} language={language} code={code} csrf={overview.csrf_token} tooLong={tooLong} />
       <JudgePanel
         exercise={path.split("/")[1]}
         language={language}

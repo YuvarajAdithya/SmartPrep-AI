@@ -1,4 +1,4 @@
-name: smartprep-stage8
+name: smartprep-stage9
 x-api-env: &api-env
   DATABASE_URL: mysql+pymysql://smartprep_runtime:${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}@mysql:3306/${MYSQL_DATABASE:-smartprep}?charset=utf8mb4
   REDIS_URL: redis://redis:6379/0

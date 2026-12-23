@@ -475,3 +475,7 @@ main:focus {
     gap: 0.6rem;
   }
 }
+.mentor-answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

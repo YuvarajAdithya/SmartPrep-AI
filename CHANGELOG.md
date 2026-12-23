@@ -1,5 +1,14 @@
 # SmartPrep AI stage history
 
+## Stage 9 · Local AI coding mentor
+
+- Added workspace actions for explanations, likely issues, comparisons, complexity and three levels of hints using local Ollama.
+- Added deterministic public sample traces, source inspection and a complexity estimate for a common Python pattern.
+- Added a bounded inference request, busy and unavailable states, and a local benchmark with an opt-in live API test.
+- Evaluated the small Qwen coder model on eight prompts. Some generated explanations and hints were inaccurate, so students can use the deterministic checks and judge results alongside suggestions.
+
+[Stage 9 details and verification](docs/STAGE9.md)
+
 ## Stage 8 · Local code execution and judging
 
 - Connected the coding workspace to sample runs, full judging, cancellation and private submission history for Python, C++ and Java.

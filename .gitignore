@@ -15,6 +15,8 @@ playwright-report/
 test-results/
 docs/evidence/stage8/
 docs/evidence/stage8-*.log
+docs/evidence/stage9/
+docs/evidence/stage9-*.log
 *.db
 *.egg-info/
 build/

@@ -51,6 +51,9 @@ def create_app(test_config=None):
     app.extensions["redis"] = Redis.from_url(
         app.config["REDIS_URL"], socket_connect_timeout=1, socket_timeout=1
     )
+    from .integrations.ollama import OllamaProvider
+
+    app.extensions["mentor_provider"] = OllamaProvider(settings.ollama_url, settings.ollama_model)
 
     from . import accounts, github  # noqa: F401
     from .api import api
@@ -58,6 +61,7 @@ def create_app(test_config=None):
     from .curriculum import curriculum
     from .dsa import dsa
     from .judge_api import broker, judge
+    from .mentor_api import mentor
     from .onboarding import onboarding
     from .operator import register_commands
     from .workspace import workspace
@@ -68,6 +72,7 @@ def create_app(test_config=None):
     app.register_blueprint(curriculum, url_prefix="/api/v1/curriculum")
     app.register_blueprint(dsa, url_prefix="/api/v1/dsa")
     app.register_blueprint(judge, url_prefix="/api/v1/judge")
+    app.register_blueprint(mentor, url_prefix="/api/v1/mentor")
     app.register_blueprint(broker, url_prefix="/internal/judge")
     app.register_blueprint(workspace, url_prefix="/api/v1/workspace")
     register_commands(app)
